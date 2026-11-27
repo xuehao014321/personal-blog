@@ -128,6 +128,12 @@ export class OptionWheel {
   }
 
   applyTarget(value, snap) {
+    if (this.items.length === 0) {
+      this.target = 0;
+      this.selectedIndex = 0;
+      return;
+    }
+
     let v = value;
     if (!this.loop) v = Math.min(Math.max(v, 0), Math.max(this.items.length - 1, 0));
     if (snap) v = Math.round(v);
@@ -171,7 +177,11 @@ export class OptionWheel {
         this.dragMoved = false;
         this.isDragging = true;
         el.classList.add('option-wheel--dragging');
-        el.setPointerCapture(this.dragId);
+        try {
+          el.setPointerCapture(this.dragId);
+        } catch (_) {
+          // Ignore if synthetic event or pointer cannot be captured
+        }
       });
 
       el.addEventListener('pointermove', (e) => {
@@ -190,6 +200,16 @@ export class OptionWheel {
         if (!this.isDragging) return;
         this.isDragging = false;
         el.classList.remove('option-wheel--dragging');
+        if (this.dragId !== null) {
+          try {
+            if (el.hasPointerCapture && el.hasPointerCapture(this.dragId)) {
+              el.releasePointerCapture(this.dragId);
+            }
+          } catch (_) {
+            // Ignore if pointer capture was already released
+          }
+          this.dragId = null;
+        }
         if (this.dragMoved) {
           e.stopPropagation();
           this.applyTarget(this.target, true);
@@ -202,7 +222,7 @@ export class OptionWheel {
   }
 
   handleItemClick(index) {
-    if (this.dragMoved) return;
+    if (this.dragMoved || this.items.length === 0) return;
     let d = index - (((this.target % this.items.length) + this.items.length) % this.items.length);
     if (this.loop && this.items.length > 1) {
       if (d > this.items.length / 2) d -= this.items.length;

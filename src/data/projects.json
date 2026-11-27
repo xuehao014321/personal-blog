@@ -1,0 +1,203 @@
+[
+  {
+    "title": "EcoSortNet — Hierarchical Multi-Modal Sensor Fusion Waste Sorting System",
+    "projectNumber": "01 · Featured Project",
+    "category": "HW",
+    "tags": [
+      "Raspberry Pi 5",
+      "VL53L0X / AS7341",
+      "PyTorch MobileNetV2",
+      "Moonshot Kimi K2.6",
+      "Flask SSE"
+    ],
+    "description": [
+      "UTAR B.I.T. (Hons) FYP2 capstone (supervised by Dr. Goh Hock Guan, June 2026): a desktop-scale hierarchical sorting system combining a Raspberry Pi 5, 5MP CSI camera, VL53L0X ToF trigger, JS01 inductive probe, LJC18A3 24V capacitive sensor (isolated via DST-1R2P-N optocoupler), AS7341 spectral sensor, and SG90/MG996R actuation across isolated 24V, 5V, and 3.3V domains.",
+      "Combines a 5-stage deterministic FSM, 50ms/2.0s rolling sensor FIFO cache, MobileNetV2 edge inference, and Moonshot Kimi K2.6 JSON fallback with a Flask MJPEG/SSE dashboard. Achieved 89.5% accuracy on n=200 drops (up from 74.5% vision-only), 670ms average edge latency, and 500 consecutive heavy drops with zero brownouts, >75% lower servo heat via 0.35s PWM cutoff, and SIGINT I2C lockup prevention."
+    ],
+    "highlights": [
+      "89.5% Accuracy (n=200 vs 74.5% Vision-Only)",
+      "670ms Avg Edge Latency",
+      "500 Heavy Drops · Zero Brownouts",
+      "Kimi K2.6 Selective Fallback"
+    ]
+  },
+  {
+    "title": "FAE Bootcamp Technical Labs",
+    "projectNumber": "02",
+    "category": "HW",
+    "tags": [
+      "C++",
+      "Python",
+      "UDP Sockets",
+      "LiDAR Framing",
+      "Interactive Visualizers"
+    ],
+    "description": [
+      "Hands-on diagnostic labs built for Design-In FAE and Robotics Solutions Engineer interviews, targeting sensor framing errors and Linux kernel socket buffer bottlenecks.",
+      "Includes C++ LiDAR endianness and sliding-window 0xAA 0x55 variable-length checksum parsers (varlen_parse.cpp), a UDP socket lab (udp_lidar_sim.py) cutting packet drop rate from 84% to 0% via SO_RCVBUF tuning and producer-consumer threading, and interactive HTML visualizers for I2C and hash-table diagnostics."
+    ],
+    "highlights": [
+      "C++ 0xAA 0x55 Sliding-Window Parser",
+      "UDP Drop Rate 84% → 0%",
+      "LiDAR Endianness Lab",
+      "I2C & Hash Visualizers"
+    ]
+  },
+  {
+    "title": "Atom Workbench (日常集 · ATOM LAB)",
+    "projectNumber": "03",
+    "category": "FS",
+    "tags": [
+      "Node.js",
+      "Express 5",
+      "SQLite3",
+      "PWA",
+      "DeepSeek Vision"
+    ],
+    "description": [
+      "Full-stack personal life, finance, and fitness workbench built on Express 5, a 9-table SQLite3 database, and AsyncLocalStorage multi-tenant proxy isolation, paired with a Vanilla JS PWA and iOS Shortcuts / Scriptable integration.",
+      "Features rule-first + DeepSeek Vision bill parsing with verbatim source verification, IMAP encrypted-ZIP statement unlocking, multimodal calorie tracking, and .ics calendar feeds — verified by 124/124 passing assertions across 17 test suites and deployed via PM2 on a personal VPS."
+    ],
+    "highlights": [
+      "124/124 Assertions (17 Suites)",
+      "AsyncLocalStorage Multi-Tenant Proxy",
+      "Anti-Hallucination Bill Parser",
+      "IMAP Encrypted-ZIP Unlock"
+    ],
+    "githubLink": "https://github.com/xuehao014321/atom_workbench"
+  },
+  {
+    "title": "3D Personal Tech Blog & Portfolio",
+    "projectNumber": "04",
+    "category": "FS",
+    "tags": [
+      "Vite",
+      "Three.js",
+      "GSAP",
+      "OGL",
+      "Lenis"
+    ],
+    "description": [
+      "Multi-page dark glassmorphic portfolio and engineering timeline featuring a 57.8MB chunked Three.js GLB loader, GSAP ScrollTrigger camera choreography, OGL WebGL metaballs, Lenis smooth scroll, and a 3D OptionWheel timeline selector.",
+      "Migrated to a zero-backend static JSON data layer with optional local Node.js SQLite sync scripts for fast, reliable static deployment."
+    ],
+    "highlights": [
+      "Three.js 57.8MB Chunked Loader",
+      "GSAP ScrollTrigger & 3D OptionWheel",
+      "OGL WebGL Metaballs",
+      "Zero-Backend Static JSON Layer"
+    ],
+    "githubLink": "https://github.com/xuehao014321/personal-blog",
+    "demoLink": "https://personal-blog.xuehao014321.workers.dev/"
+  },
+  {
+    "title": "Shanghai Raojee Industrial Delivery & PoCs",
+    "projectNumber": "05",
+    "category": "FS",
+    "tags": [
+      "Android HEOP",
+      "HikSDK",
+      "WeChat Mini Program",
+      "Flask",
+      "Blender"
+    ],
+    "description": [
+      "Commercial delivery and customer PoC projects shipped during a 4-month Software Development & Technical Delivery internship at Shanghai Raojee Technology Co., Ltd. (2025.10–2026.01).",
+      "Delivered Web POS/membership apps onto Hikvision Android terminals (.pk8/.pem to .jks signing, HikSDK, WebViewFactory reflection hookWebView(), adb, and Qibao Old Town merchant training), a Grand NeoBay WeChat Mini Program PoC, and a Flask + Blender 3D crowd-density visualization PoC."
+    ],
+    "highlights": [
+      "Hikvision HEOP Signing & adb",
+      "WebViewFactory Reflection Hook",
+      "Grand NeoBay Mini Program PoC",
+      "Flask + Blender 3D Density PoC"
+    ]
+  },
+  {
+    "title": "My_Life_OS & NTU Onboarding Handbook",
+    "projectNumber": "06",
+    "category": "FS",
+    "tags": [
+      "Markdown KB",
+      "Node.js",
+      "SQLite Sync",
+      "Systems Thinking"
+    ],
+    "description": [
+      "Cross-session personal strategic operating system maintaining structured engineering profiles, decision logs, and live metric synchronization from Atom Workbench SQLite via sync_from_atom.js.",
+      "Includes a 10-guide NTU M.Sc. EEE onboarding and research-lab handbook covering matriculation, coursework planning, and MARS/PINE/SAIL lab targeting."
+    ],
+    "highlights": [
+      "SQLite-Synced Strategic OS",
+      "10-Guide NTU EEE Handbook",
+      "Research-Lab Alignment"
+    ]
+  },
+  {
+    "title": "UTAR WBLE Auto-Agent (v2.0.0)",
+    "projectNumber": "07",
+    "category": "AI",
+    "tags": [
+      "Python",
+      "PyQt6",
+      "Playwright",
+      "4-Tier LLM Fallback",
+      "DPAPI"
+    ],
+    "description": [
+      "Windows system-tray automation agent monitoring UTAR eWBLE-KPR and WBLE-KPR portals with per-faculty isolated Playwright Chromium sessions, #middle-column DOM diffing, and authenticated streaming downloads.",
+      "Protects API credentials with Windows DPAPI, summarizes updates through a 4-tier LLM fallback chain (GitHub Models → Groq → Google Gemini → Kimi), exports Markdown notes and .ics calendars, pushes ServerChan alerts, and ships via PyInstaller and Inno Setup."
+    ],
+    "highlights": [
+      "4-Tier LLM Fallback Chain",
+      "Per-Faculty Isolated Sessions",
+      "DPAPI Encrypted Keys",
+      "PyInstaller + Inno Setup v2.0.0"
+    ],
+    "githubLink": "https://github.com/xuehao014321/Wble_agent"
+  },
+  {
+    "title": "DeskPet (桌面电子手办)",
+    "projectNumber": "08",
+    "category": "AI",
+    "tags": [
+      "Python 3.12",
+      "PyQt5",
+      "Win32 API",
+      "faster-whisper",
+      "PyInstaller"
+    ],
+    "description": [
+      "Modular Python 3.12 and PyQt5 borderless desktop companion built around PetStateMachine, Win32 window-climbing/snapping, QSharedMemory single-instance locking, and --noconsole crash guards.",
+      "Features a sprite_pipeline.py Flood-Fill green-screen and baseline-locked animation SOP, faster-whisper voice-to-JSON bridging into Atom Workbench, and dual-tier 35–50MB PyInstaller + UPX + Inno Setup LZMA2 packaging."
+    ],
+    "highlights": [
+      "Win32 Window-Climbing PetStateMachine",
+      "Flood-Fill Baseline Sprite SOP",
+      "faster-whisper Voice Bridge",
+      "35–50MB Dual-Tier LZMA2 Build"
+    ],
+    "githubLink": "https://github.com/xuehao014321/DeskPet"
+  },
+  {
+    "title": "Learning-Agent (14-Day Agentic AI Lab)",
+    "projectNumber": "09",
+    "category": "AI",
+    "tags": [
+      "Python 3.12",
+      "StateGraph",
+      "MCP",
+      "Multi-Agent",
+      "DeepSeek"
+    ],
+    "description": [
+      "Structured 14-day engineering lab implementing core agentic AI architectures from scratch in Python 3.12 without opaque framework abstractions.",
+      "Covers Human-in-the-Loop gates, MCP standard servers, RAG memory, observability tracing, custom StateGraph checkpointing with time-travel, multi-agent debate, code patrol squads, self-evolving prompt benchmarks, and an autonomous software factory pipeline."
+    ],
+    "highlights": [
+      "Custom StateGraph Time-Travel",
+      "MCP Standard Server",
+      "Multi-Agent Debate & Patrol",
+      "Autonomous Software Factory"
+    ]
+  }
+]

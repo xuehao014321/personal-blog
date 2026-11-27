@@ -26,6 +26,17 @@ export function init3DScene() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.3
 
+  let isContextLost = false
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault()
+    isContextLost = true
+    console.error('WebGL context lost on #webgl-canvas. Rendering paused.', event)
+  })
+  canvas.addEventListener('webglcontextrestored', () => {
+    isContextLost = false
+    console.info('WebGL context restored on #webgl-canvas. Resuming rendering.')
+  })
+
   // Lighting
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.8)
   keyLight.position.set(5, 5, 5)
@@ -56,7 +67,7 @@ export function init3DScene() {
   ]
 
   Promise.all(modelParts.map(part => fetch(part).then(res => {
-    if (!res.ok) throw new Error(`Failed to load ${part}`)
+    if (!res.ok) throw new Error(`Failed to load ${part}: HTTP ${res.status} ${res.statusText}`)
     return res.arrayBuffer()
   })))
   .then(buffers => {
@@ -90,7 +101,7 @@ export function init3DScene() {
 
       setupScrollAnimation(modelGroup, targetScale)
     }, (err) => {
-      console.warn('Could not parse model.glb buffer, fallback to knot geometry.', err)
+      console.warn('Could not parse model.glb buffer, fallback to knot geometry:', err?.message || err, err)
       const geometry = new THREE.TorusKnotGeometry(1.2, 0.38, 200, 32)
       const material = new THREE.MeshStandardMaterial({
         color: 0x222222, roughness: 0.15, metalness: 0.9
@@ -101,7 +112,7 @@ export function init3DScene() {
     })
   })
   .catch((err) => {
-    console.warn('Could not load model chunks, fallback to knot geometry.', err)
+    console.warn('Could not load model chunks, fallback to knot geometry:', err?.message || err, err)
     const geometry = new THREE.TorusKnotGeometry(1.2, 0.38, 200, 32)
     const material = new THREE.MeshStandardMaterial({
       color: 0x222222, roughness: 0.15, metalness: 0.9
@@ -110,6 +121,25 @@ export function init3DScene() {
     modelGroup.add(model)
     setupScrollAnimation(modelGroup, 1.2)
   })
+
+  function applyGroupOpacity(group, opacity) {
+    group.traverse((child) => {
+      if (child.isMesh && child.material) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material]
+        mats.forEach(mat => {
+          if (mat.userData.__origTransparent === undefined) {
+            mat.userData.__origTransparent = Boolean(mat.transparent)
+          }
+          const nextTransparent = opacity < 1 ? true : mat.userData.__origTransparent
+          if (mat.transparent !== nextTransparent) {
+            mat.transparent = nextTransparent
+            mat.needsUpdate = true
+          }
+          mat.opacity = opacity
+        })
+      }
+    })
+  }
 
   function setupScrollAnimation(group, targetScale) {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return
@@ -121,20 +151,11 @@ export function init3DScene() {
     gsap.set(group.position, { x: -0.6, y: -0.1, z: 0.8 }) // Static at Stage 1
     gsap.set(group.rotation, { x: 0, y: -0.2, z: 0 })
 
-    group.traverse((child) => {
-      if (child.isMesh && child.material) {
-        const mats = Array.isArray(child.material) ? child.material : [child.material]
-        mats.forEach(mat => {
-          mat.transparent = true
-          mat.opacity = 0
-          mat.needsUpdate = true
-        })
-      }
-    })
+    applyGroupOpacity(group, 0)
 
     // 2. Entrance Animation: ONLY Fade In Opacity (Triggers safely below the black line)
     const fader = { opacity: 0 }
-    gsap.to(fader, {
+    const fadeTween = gsap.to(fader, {
       opacity: 1,
       duration: 0.8,
       ease: "power2.inOut",
@@ -144,14 +165,7 @@ export function init3DScene() {
         toggleActions: "play none none reverse"
       },
       onUpdate: () => {
-        group.traverse((child) => {
-          if (child.isMesh && child.material) {
-            const mats = Array.isArray(child.material) ? child.material : [child.material]
-            mats.forEach(mat => {
-              mat.opacity = fader.opacity
-            })
-          }
-        })
+        applyGroupOpacity(group, fader.opacity)
       }
     })
 
@@ -184,6 +198,18 @@ export function init3DScene() {
     // Stage 5: Future - Back View (Center, resolves to 3 * PI which is absolute 180 degrees)
     tl.to(group.position, { x: 0, y: 0, z: 0.8, duration: 1, ease: "power1.inOut" }, 4)
     tl.to(group.rotation, { x: 0.1, y: Math.PI * 3, z: 0, duration: 1, ease: "power1.inOut" }, 4)
+
+    // Refresh ScrollTrigger after async model load and reveal immediately if already scrolled past start
+    ScrollTrigger.refresh()
+    const timelineEl = document.querySelector('#timeline-view')
+    const fadeST = fadeTween.scrollTrigger
+    const pastFadeStart = (fadeST && (fadeST.isActive || fadeST.progress > 0)) ||
+      (timelineEl && timelineEl.getBoundingClientRect().top <= window.innerHeight * 0.65)
+    if (pastFadeStart) {
+      fadeTween.progress(1)
+      fader.opacity = 1
+      applyGroupOpacity(group, 1)
+    }
   }
 
   // Mouse Parallax Interaction
@@ -205,7 +231,9 @@ export function init3DScene() {
     // Slow organic ambient float
     scene.position.y = Math.sin(elapsedTime * 1.2) * 0.08
 
-    renderer.render(scene, camera)
+    if (!isContextLost) {
+      renderer.render(scene, camera)
+    }
     requestAnimationFrame(renderLoop)
   }
 

@@ -1,0 +1,159 @@
+[
+  {
+    "title": "Getting Started with I2C & GPIO Diagnostics on Linux Edge Boards",
+    "slug": "i2c-gpio-diagnostics-linux-edge",
+    "tags": [
+      "I2C",
+      "GPIO",
+      "Linux",
+      "Diagnostics"
+    ],
+    "excerpt": "Practical notes on wiring pull-up resistors, verifying I2C device addresses on Linux buses, and isolating voltage domains before connecting industrial sensors to 3.3V SBC pins.",
+    "readTime": 5,
+    "year": 2023,
+    "publishedAt": "2023-10-15T09:00:00Z"
+  },
+  {
+    "title": "Writing Non-Blocking Python Sensor Polling Loops on Raspberry Pi",
+    "slug": "non-blocking-python-sensor-polling",
+    "tags": [
+      "Python",
+      "Sensors",
+      "Threading",
+      "Embedded"
+    ],
+    "excerpt": "Comparing naive sequential GPIO/I2C polling against decoupled worker threads and timestamped queues so fast transient sensor pulses are never dropped during slower compute tasks.",
+    "readTime": 6,
+    "year": 2023,
+    "publishedAt": "2023-12-08T09:00:00Z"
+  },
+  {
+    "title": "Fusing VL53L0X ToF, Inductive & Capacitive Probes Against Specular Glare",
+    "slug": "fusing-tof-inductive-capacitive-probes",
+    "tags": [
+      "Sensor Fusion",
+      "VL53L0X",
+      "Optocoupler",
+      "Hardware"
+    ],
+    "excerpt": "Why single-modality RGB classifiers confuse clear PET plastic with glass under overhead LEDs, and how 24V opto-isolated capacitive and 5V inductive probes enforce physical material constraints.",
+    "readTime": 7,
+    "year": 2024,
+    "publishedAt": "2024-06-20T09:00:00Z"
+  },
+  {
+    "title": "Rolling FIFO Buffers & Background Subtraction for Gravity-Fed Chutes",
+    "slug": "rolling-fifo-background-subtraction-chutes",
+    "tags": [
+      "Computer Vision",
+      "FIFO",
+      "Raspberry Pi 5",
+      "FSM"
+    ],
+    "excerpt": "Aligning upper chute sensor spikes with lower CSI camera frames using a 50ms/2.0s rolling cache window and running background differential triggers (alpha=0.04) to catch transparent items.",
+    "readTime": 6,
+    "year": 2024,
+    "publishedAt": "2024-11-14T09:00:00Z"
+  },
+  {
+    "title": "Shipping Web POS to Hikvision Android Terminals via HEOP & Reflection Hooks",
+    "slug": "hikvision-heop-reflection-hooks",
+    "tags": [
+      "Android HEOP",
+      "HikSDK",
+      "adb",
+      "Field Delivery"
+    ],
+    "excerpt": "Field notes from deploying Web POS apps onto Hikvision Android terminals during my Shanghai Raojee internship: converting .pk8/.pem keys to .jks, hooking WebViewFactory via hookWebView(), commissioning via adb, and training Qibao Old Town merchants.",
+    "readTime": 6,
+    "year": 2025,
+    "publishedAt": "2025-12-20T09:00:00Z"
+  },
+  {
+    "title": "EcoSortNet FYP2: 89.5% Accuracy & 670ms Edge Latency with MobileNetV2 + Kimi K2.6",
+    "slug": "ecosortnet-fyp2-sensor-fusion-results",
+    "tags": [
+      "EcoSortNet",
+      "Raspberry Pi 5",
+      "MobileNetV2",
+      "Kimi K2.6"
+    ],
+    "excerpt": "Full evaluation of EcoSortNet across 200 physical drops: lifting vision-only accuracy from 74.5% to 89.5% via sensor fusion + Moonshot Kimi K2.6 fallback, achieving 670ms edge latency, and surviving 500 heavy drops with zero brownouts.",
+    "readTime": 9,
+    "year": 2026,
+    "publishedAt": "2026-06-18T10:00:00Z"
+  },
+  {
+    "title": "4-Tier LLM Fallback Chains & DPAPI-Hardened Desktop Agents for UTAR WBLE",
+    "slug": "utar-wble-agent-llm-fallback",
+    "tags": [
+      "PyQt6",
+      "Playwright",
+      "DPAPI",
+      "AI Agents"
+    ],
+    "excerpt": "Engineering WBLE Auto-Agent v2.0.0: per-faculty isolated Playwright sessions, #middle-column DOM diffing, DPAPI key storage, and a GitHub Models → Groq → Google Gemini → Kimi fallback pipeline.",
+    "readTime": 6,
+    "year": 2026,
+    "publishedAt": "2026-08-29T10:00:00Z",
+    "link": "https://github.com/xuehao014321/Wble_agent"
+  },
+  {
+    "title": "Building a 14-Day Agentic AI Lab: StateGraph Time-Travel, MCP & Software Factory",
+    "slug": "learning-agent-14-day-lab",
+    "tags": [
+      "StateGraph",
+      "MCP",
+      "Multi-Agent",
+      "Python"
+    ],
+    "excerpt": "From scratch in Python 3.12: implementing HITL gates, MCP tool servers, observability tracers, StateGraph checkpoint time-travel, multi-agent debate, and an autonomous software factory pipeline.",
+    "readTime": 9,
+    "year": 2026,
+    "publishedAt": "2026-10-25T10:00:00Z"
+  },
+  {
+    "title": "Physical Multi-Tenant SQLite Isolation & Anti-Hallucination Bill Ingestion",
+    "slug": "atom-sqlite-multitenant-bill-parser",
+    "tags": [
+      "Node.js",
+      "Express 5",
+      "SQLite3",
+      "DeepSeek"
+    ],
+    "excerpt": "Inside Atom Workbench: isolating tenant SQLite databases with AsyncLocalStorage and a transparent db Proxy, pairing rule-first parsers with DeepSeek verification, and validating 124/124 assertions offline.",
+    "readTime": 8,
+    "year": 2026,
+    "publishedAt": "2026-11-05T10:00:00Z",
+    "link": "https://github.com/xuehao014321/atom_workbench"
+  },
+  {
+    "title": "LiDAR Packet Framing & Eliminating 84% UDP Drop Rate in Linux Socket Labs",
+    "slug": "lidar-udp-packet-drop-labs",
+    "tags": [
+      "C++",
+      "UDP Sockets",
+      "LiDAR",
+      "FAE Labs"
+    ],
+    "excerpt": "How endianness mismatches, sticky/fragmented 0xAA 0x55 frames, and slow inline consumers break sensor streams — and how a C++ sliding-window checksum parser plus SO_RCVBUF and producer-consumer decoupling dropped UDP lab loss from 84% to 0%.",
+    "readTime": 7,
+    "year": 2026,
+    "publishedAt": "2026-11-12T10:00:00Z"
+  },
+  {
+    "title": "DeskPet Post-Mortem: PyQt5 Win32 State Machines & Commercial Packaging",
+    "slug": "deskpet-pyqt5-commercial-postmortem",
+    "tags": [
+      "PyQt5",
+      "faster-whisper",
+      "PyInstaller",
+      "Post-Mortem"
+    ],
+    "excerpt": "Technical and commercial retrospective on DeskPet: modularizing a Win32 window-climbing PetStateMachine, Flood-Fill baseline sprite slicing, faster-whisper voice bridging, and 35–50MB dual-tier LZMA2 packaging.",
+    "readTime": 5,
+    "year": 2026,
+    "publishedAt": "2026-11-15T10:00:00Z",
+    "link": "https://github.com/xuehao014321/DeskPet"
+  }
+]

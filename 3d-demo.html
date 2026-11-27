@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>3D Dominant Showcase | Apple-style Scroll</title>
+    <title>Happy Birthday, Daphne! 🎂✨ | 温珈娴 08.22</title>
     
+    <!-- Canvas Confetti for Birthday Fireworks -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
     <style>
       body, html {
         margin: 0;
         padding: 0;
         overflow-x: hidden;
-        background-color: #050508;
+        background-color: #08060f;
         color: #ffffff;
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
       }
@@ -23,24 +26,24 @@
         width: 100vw;
         height: 100vh;
         z-index: 1;
-        pointer-events: none;
+        pointer-events: auto;
       }
 
       /* Scroll Container */
       .scroll-container {
         position: relative;
         z-index: 2;
+        pointer-events: none;
       }
 
       .scene-section {
-        height: 100vh;
+        min-height: 100vh;
         display: flex;
         align-items: center;
-        padding: 0 8vw;
+        padding: 0 7vw;
         box-sizing: border-box;
       }
 
-      /* Alternating Layouts */
       .layout-right {
         justify-content: flex-end;
       }
@@ -49,95 +52,356 @@
         justify-content: flex-start;
       }
 
+      @media (max-width: 768px) {
+        .scene-section {
+          padding: 0 4vw;
+          /* Keep the left/right layout on mobile, just adjust spacing */
+        }
+        .scrapbook-card {
+          width: 75%; /* Make card even narrower to leave more space for 3D model */
+          padding: 1.2rem;
+          margin-bottom: 20px;
+        }
+        .layout-left .scrapbook-card {
+          margin-right: auto;
+        }
+        .layout-right .scrapbook-card {
+          margin-left: auto;
+        }
+      }
+
       .layout-center {
         justify-content: center;
         text-align: center;
       }
 
-      /* Text Cards with Glassmorphism */
-      .text-card {
-        max-width: 480px;
-        background: rgba(10, 10, 15, 0.45);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        padding: 2.5rem;
-        border-radius: 24px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+      /* =========================================================
+         Scheme A: Rich Multimedia Scrapbook Cards
+         ========================================================= */
+
+      /* Base Glassmorphic Shell */
+      .scrapbook-card {
+        position: relative;
+        max-width: 440px;
+        width: 100%;
+        background: rgba(26, 18, 40, 0.72);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        padding: 1.8rem;
+        border-radius: 26px;
+        border: 1px solid rgba(255, 182, 193, 0.32);
+        box-shadow: 0 30px 70px rgba(0,0,0,0.7), 0 0 40px rgba(255, 105, 180, 0.18);
         pointer-events: auto;
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+      }
+      .scrapbook-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 35px 85px rgba(0,0,0,0.8), 0 0 50px rgba(255, 105, 180, 0.28);
       }
 
-      .badge {
-        display: inline-block;
-        padding: 0.35rem 1rem;
+      /* Washi Tape Ribbon */
+      .washi-tape-top {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 24px;
+        background: rgba(255, 215, 0, 0.45);
+        backdrop-filter: blur(6px);
+        border: 1px dashed rgba(255, 255, 255, 0.65);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        z-index: 10;
+        border-radius: 2px;
+      }
+
+      /* Mini Polaroid Frame within Card */
+      .polaroid-frame {
+        background: #fcfbfa;
+        padding: 10px 10px 14px 10px;
+        border-radius: 14px;
+        box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+        margin-bottom: 1.2rem;
+        transform: rotate(-1.5deg);
+        transition: transform 0.3s ease;
+      }
+      .polaroid-frame:hover {
+        transform: rotate(0deg) scale(1.02);
+      }
+      .polaroid-img-wrap {
+        width: 100%;
+        height: 200px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #181224;
+      }
+      .polaroid-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .polaroid-caption {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 4px 0 4px;
+        color: #4a4056;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+      .polaroid-tag {
+        color: #c77d94;
+        font-size: 0.75rem;
+      }
+
+      /* Milestone Pill */
+      .milestone-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        background: linear-gradient(135deg, rgba(255, 117, 140, 0.25), rgba(255, 209, 102, 0.2));
+        border: 1px solid rgba(255, 128, 171, 0.45);
+        padding: 0.35rem 0.9rem;
         border-radius: 20px;
-        background: rgba(255, 64, 129, 0.15);
-        color: #ff4081;
-        border: 1px solid rgba(255, 64, 129, 0.3);
+        color: #ffd1dc;
         font-size: 0.8rem;
         font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        margin-bottom: 1rem;
+        margin-bottom: 0.8rem;
       }
-
-      .title {
-        font-size: clamp(2.2rem, 5vw, 3.8rem);
-        font-weight: 800;
-        line-height: 1.05;
-        margin: 0 0 1rem 0;
-        letter-spacing: -0.02em;
-        overflow: hidden;
-      }
-
-      /* GSAP Character Spans */
-      .char {
+      .heart-pulse {
         display: inline-block;
-        will-change: transform, opacity, filter;
+        animation: pulse 1.4s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.25); }
       }
 
-      .desc {
-        font-size: 1.05rem;
-        color: #9a9a9e;
-        line-height: 1.6;
+      /* Card Typography */
+      .card-title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        margin: 0 0 0.6rem 0;
+        background: linear-gradient(135deg, #ffffff 40%, #ffd1dc 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .card-desc {
+        font-size: 0.98rem;
+        color: #d8cfe2;
+        line-height: 1.65;
         margin: 0;
       }
 
-      #loading {
-        position: fixed;
-        inset: 0;
-        background: #050508;
-        z-index: 9999;
+      /* --- Stage 2: Vinyl Music Player & Voice Note --- */
+      .vinyl-player-card {
+        background: rgba(20, 14, 32, 0.85);
+        border: 1px solid rgba(255, 128, 171, 0.35);
+        border-radius: 18px;
+        padding: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      }
+      .vinyl-disc {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #332233 20%, #111 22%, #222 50%, #111 75%, #000 100%);
+        border: 2px solid #ff80ab;
+        box-shadow: 0 0 15px rgba(255, 128, 171, 0.4);
         display: flex;
         justify-content: center;
         align-items: center;
-        color: #ff4081;
-        font-family: monospace;
-        font-size: 1.2rem;
-        transition: opacity 0.8s;
+        animation: spin-disc 6s linear infinite;
+        flex-shrink: 0;
+      }
+      .vinyl-center {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #ff758c;
+        border: 2px solid #fff;
+      }
+      @keyframes spin-disc {
+        100% { transform: rotate(360deg); }
       }
 
-      .back-nav {
+      .track-info {
+        flex-grow: 1;
+      }
+      .track-title {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0 0 0.25rem 0;
+      }
+      .track-artist {
+        font-size: 0.78rem;
+        color: #ffb6c1;
+        margin: 0 0 0.4rem 0;
+      }
+      /* Audio Waveform Bars */
+      .waveform {
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: 16px;
+      }
+      .waveform-bar {
+        width: 3px;
+        background: #ff80ab;
+        border-radius: 2px;
+        animation: bounce-wave 1s ease-in-out infinite alternate;
+      }
+      .waveform-bar:nth-child(1) { height: 60%; animation-delay: 0.1s; }
+      .waveform-bar:nth-child(2) { height: 90%; animation-delay: 0.3s; }
+      .waveform-bar:nth-child(3) { height: 40%; animation-delay: 0.2s; }
+      .waveform-bar:nth-child(4) { height: 100%; animation-delay: 0.4s; }
+      .waveform-bar:nth-child(5) { height: 70%; animation-delay: 0.15s; }
+      .waveform-bar:nth-child(6) { height: 85%; animation-delay: 0.35s; }
+      .waveform-bar:nth-child(7) { height: 50%; animation-delay: 0.25s; }
+      @keyframes bounce-wave {
+        0% { height: 20%; }
+        100% { height: 100%; }
+      }
+
+      /* Mini Dual Polaroid Photos (Stage 2) */
+      .dual-polaroid-row {
+        display: flex;
+        gap: 0.8rem;
+        margin-bottom: 1.1rem;
+      }
+      .mini-polaroid {
+        flex: 1;
+        background: #fdfcf9;
+        padding: 6px 6px 10px 6px;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        transition: transform 0.3s ease;
+      }
+      .mini-polaroid:nth-child(1) { transform: rotate(-2.5deg); }
+      .mini-polaroid:nth-child(2) { transform: rotate(2.5deg); }
+      .mini-polaroid:hover { transform: rotate(0) scale(1.05); z-index: 5; }
+      .mini-polaroid-img {
+        width: 100%;
+        height: 120px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #181224;
+      }
+      .mini-polaroid-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .mini-polaroid-text {
+        color: #443c50;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-align: center;
+        margin-top: 6px;
+      }
+
+      /* Voice Note Pill */
+      .voice-note-pill {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 182, 193, 0.3);
+        border-radius: 24px;
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        font-size: 0.82rem;
+        color: #ffd1dc;
+        margin-bottom: 0.8rem;
+      }
+      .voice-play-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #ff758c;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 0.7rem;
+      }
+
+      /* --- Stage 3: Interactive Birthday Candle & Confetti Card --- */
+      .cake-interactive-box {
+        text-align: center;
+        background: linear-gradient(145deg, rgba(38, 26, 56, 0.8), rgba(20, 14, 32, 0.9));
+        border: 1px solid rgba(255, 209, 102, 0.45);
+        border-radius: 22px;
+        padding: 1.6rem 1.4rem;
+        margin-bottom: 1.2rem;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+      }
+      .cake-icon-anim {
+        font-size: 3rem;
+        display: inline-block;
+        animation: cake-hover 2s ease-in-out infinite alternate;
+        filter: drop-shadow(0 0 20px rgba(255, 209, 102, 0.6));
+      }
+      @keyframes cake-hover {
+        0% { transform: translateY(0) scale(1); }
+        100% { transform: translateY(-6px) scale(1.08); }
+      }
+      .wish-btn {
+        margin-top: 1rem;
+        background: linear-gradient(135deg, #ffd166, #ff758c);
+        color: #1a1424;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 800;
+        padding: 0.75rem 1.6rem;
+        border: none;
+        border-radius: 24px;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(255, 117, 140, 0.5), 0 0 20px rgba(255, 209, 102, 0.4);
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .wish-btn:hover {
+        transform: scale(1.06);
+        box-shadow: 0 12px 35px rgba(255, 117, 140, 0.7), 0 0 30px rgba(255, 209, 102, 0.6);
+      }
+      .wish-btn:active {
+        transform: scale(0.96);
+      }
+
+      /* Navigation & Player */
+      .nav-brand {
         position: fixed;
         top: 2rem;
         left: 2rem;
         z-index: 100;
-        color: white;
+        color: #fff;
         text-decoration: none;
-        font-size: 0.85rem;
-        letter-spacing: 0.05em;
-        padding: 0.6rem 1.2rem;
-        background: rgba(255,255,255,0.05);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        border: 1px solid rgba(255,255,255,0.1);
-        transition: background 0.3s;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        padding: 0.6rem 1.4rem;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(12px);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 182, 193, 0.2);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
       }
-      .back-nav:hover {
-        background: rgba(255,255,255,0.15);
+      .nav-brand:hover {
+        background: rgba(255, 105, 180, 0.2);
+        border-color: rgba(255, 105, 180, 0.4);
+        box-shadow: 0 0 20px rgba(255, 105, 180, 0.3);
       }
 
-      /* BGM Toggle Button */
       .bgm-btn {
         position: fixed;
         top: 2rem;
@@ -148,10 +412,10 @@
         font-size: 0.85rem;
         letter-spacing: 0.05em;
         padding: 0.6rem 1.2rem;
-        background: rgba(255,255,255,0.05);
-        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(12px);
         border-radius: 20px;
-        border: 1px solid rgba(255,255,255,0.1);
+        border: 1px solid rgba(255, 182, 193, 0.2);
         cursor: pointer;
         transition: all 0.3s ease;
         display: flex;
@@ -159,100 +423,385 @@
         gap: 0.5rem;
       }
       .bgm-btn:hover {
-        background: rgba(255, 64, 129, 0.2);
-        border-color: rgba(255, 64, 129, 0.4);
-        box-shadow: 0 0 15px rgba(255, 64, 129, 0.3);
+        background: rgba(255, 64, 129, 0.25);
+        border-color: rgba(255, 64, 129, 0.5);
+        box-shadow: 0 0 20px rgba(255, 64, 129, 0.35);
       }
       .bgm-btn.playing {
-        background: rgba(0, 255, 204, 0.15);
-        border-color: rgba(0, 255, 204, 0.3);
-        color: #00ffcc;
+        background: rgba(255, 128, 171, 0.2);
+        border-color: rgba(255, 128, 171, 0.45);
+        color: #ffd1dc;
+        box-shadow: 0 0 15px rgba(255, 128, 171, 0.3);
+      }
+
+      #loading {
+        position: fixed;
+        inset: 0;
+        background: #08060f;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        justify-content: center;
+        align-items: center;
+        color: #ff80ab;
+        font-family: 'Inter', sans-serif;
+        font-size: 1.15rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        transition: opacity 0.8s, visibility 0.8s;
+      }
+
+      /* Cute Walking Cat Paws Loader */
+      .paw-loader {
+        display: flex;
+        gap: 1.2rem;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.5rem;
+      }
+      .paw {
+        font-size: 2.8rem;
+        opacity: 0;
+        animation: pawWalk 1.8s ease-in-out infinite;
+        will-change: transform, opacity;
+      }
+      .paw-1 { animation-delay: 0s; }
+      .paw-2 { animation-delay: 0.35s; }
+      .paw-3 { animation-delay: 0.7s; }
+      .paw-4 { animation-delay: 1.05s; }
+
+      @keyframes pawWalk {
+        0% { opacity: 0; transform: scale(0.8) translateY(0); text-shadow: 0 0 0 rgba(255, 128, 171, 0); }
+        25% { opacity: 1; transform: scale(1.15) translateY(-10px); text-shadow: 0 8px 15px rgba(255, 128, 171, 0.7); }
+        50% { opacity: 0; transform: scale(0.8) translateY(0); text-shadow: 0 0 0 rgba(255, 128, 171, 0); }
+        100% { opacity: 0; }
+      }
+
+      .loading-bow {
+        font-size: 2.2rem;
+        animation: bowBeat 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+        margin-top: -1rem;
+        will-change: transform, opacity, filter;
+      }
+      @keyframes bowBeat {
+        from { transform: scale(0.9) rotate(-3deg); opacity: 0.8; filter: drop-shadow(0 0 2px rgba(255, 105, 180, 0.2)); }
+        to { transform: scale(1.15) rotate(3deg); opacity: 1; filter: drop-shadow(0 0 15px rgba(255, 105, 180, 0.9)); }
+      }
+
+
+      /* Photo Lightbox Modal — Cinematic Fullscreen Expansion */
+      #photo-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        background: rgba(4, 2, 8, 0.88);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+        padding: 1.5rem;
+        box-sizing: border-box;
+      }
+      #photo-modal.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .modal-content {
+        position: relative;
+        max-width: 920px;
+        width: 94%;
+        max-height: 92vh;
+        background: rgba(22, 15, 36, 0.94);
+        border: 1px solid rgba(255, 182, 193, 0.45);
+        border-radius: 28px;
+        padding: 1.8rem;
+        box-shadow: 0 35px 90px rgba(0,0,0,0.9), 0 0 60px rgba(255, 105, 180, 0.35);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform: scale(0.9);
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        box-sizing: border-box;
+      }
+      #photo-modal.active .modal-content {
+        transform: scale(1);
+      }
+      .modal-img-wrap {
+        width: 100%;
+        height: min(580px, 64vh);
+        border-radius: 18px;
+        overflow: hidden;
+        background: #0d0916;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 18px 45px rgba(0,0,0,0.6);
+      }
+      .modal-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background-color: #0c0814;
+      }
+      .modal-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #fff;
+        margin: 1.2rem 0 0.3rem 0;
+        letter-spacing: -0.01em;
+      }
+      .modal-desc {
+        font-size: 0.98rem;
+        color: #d1c8db;
+        text-align: center;
+        line-height: 1.6;
+        margin: 0;
+      }
+      .modal-close {
+        position: absolute;
+        top: 1.2rem;
+        right: 1.2rem;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.25);
+        color: #ffffff;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .modal-close:hover {
+        background: rgba(255, 64, 129, 0.5);
+        transform: rotate(90deg);
       }
     </style>
   </head>
   <body>
-    <div class="noise"></div>
-    <div class="cursor-dot"></div>
-    <div class="cursor-outline"></div>
-
-    <!-- Custom Top-Left Logo -->
-  <a href="/" class="navbar-logo-link" style="mix-blend-mode: difference; color: #ffffff; z-index: 1000;">
-    <div id="nav-logo-wrap" style="opacity:0; width:48px;height:48px;display:flex;align-items:center;justify-content:center;transform-origin:center; cursor: pointer;">
-      <svg class="navbar-logo-svg" viewBox="0 0 150 150" width="100%" height="100%" style="overflow:visible;color:inherit;">
-        <defs>
-          <clipPath id="nav_cp_left">  <rect x="0"  y="-10" width="55"  height="170"/></clipPath>
-          <clipPath id="nav_cp_right"> <rect x="95" y="-10" width="55"  height="170"/></clipPath>
-          <clipPath id="nav_cp_center"><rect x="55" y="-10" width="40"  height="170"/></clipPath>
-        </defs>
-        <path id="nav_seg_l" class="nav-draw-path" clip-path="url(#nav_cp_left)" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="m141.6 109.1-24.3-20.8v-29.3l24.9-21.3c0.3-0.4 0.1-0.4 0.1-2.1v-31.6c0-1.5-1.6-2-2.6-1.1l-50.9 39.9c-0.4 0.4-0.6 0.8-0.6 1.2v8.8h-25.9v-9.4c0-0.5-0.3-0.9-0.6-1.1l-51.4-39.5c-1-0.8-2.7-0.1-2.7 1.2v31.9c0 0.5 0.2 1 0.6 1.3l24.7 21.1v29.8l-24.8 21.1c-0.4 0.3-0.5 0.7-0.5 1.2v35.6c0 1.5 1.9 2.2 2.9 1.3l51.2-43.6c0.4-0.3 0.6-0.8 0.6-1.2v-19.5l13.1 10.6 12.8-10.4v19.1c0 0.5 0.2 1 0.6 1.3l50.5 43.6c1 1 3.1 0.4 3.1-1.1v-35.7c0-0.5-0.4-1-0.8-1.3zm-50.2-64.5 47.6-36.9v28.4l-47.6 40.4v-31.9zm-80.7-37.3 48.4 36.8v32l-48.4-41.1v-27.7zm25.5 53.8 14.9 12.5-15 11.9 0.1-24.4zm22.9 40.3-48.4 41.2v-31.5l43-35.3 5.4 4.4v21.2zm16.2-11.8-13-10.8v-22.6h25.9v22.9l-12.9 10.5zm16.1-9 5.7-4.7 41.9 35.2v31.4l-47.6-41.2v-20.7zm22.9 5-14.7-11.7 14.7-12.3v24z"/>
-        <path id="nav_seg_r" class="nav-draw-path" clip-path="url(#nav_cp_right)" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="m141.6 109.1-24.3-20.8v-29.3l24.9-21.3c0.3-0.4 0.1-0.4 0.1-2.1v-31.6c0-1.5-1.6-2-2.6-1.1l-50.9 39.9c-0.4 0.4-0.6 0.8-0.6 1.2v8.8h-25.9v-9.4c0-0.5-0.3-0.9-0.6-1.1l-51.4-39.5c-1-0.8-2.7-0.1-2.7 1.2v31.9c0 0.5 0.2 1 0.6 1.3l24.7 21.1v29.8l-24.8 21.1c-0.4 0.3-0.5 0.7-0.5 1.2v35.6c0 1.5 1.9 2.2 2.9 1.3l51.2-43.6c0.4-0.3 0.6-0.8 0.6-1.2v-19.5l13.1 10.6 12.8-10.4v19.1c0 0.5 0.2 1 0.6 1.3l50.5 43.6c1 1 3.1 0.4 3.1-1.1v-35.7c0-0.5-0.4-1-0.8-1.3zm-50.2-64.5 47.6-36.9v28.4l-47.6 40.4v-31.9zm-80.7-37.3 48.4 36.8v32l-48.4-41.1v-27.7zm25.5 53.8 14.9 12.5-15 11.9 0.1-24.4zm22.9 40.3-48.4 41.2v-31.5l43-35.3 5.4 4.4v21.2zm16.2-11.8-13-10.8v-22.6h25.9v22.9l-12.9 10.5zm16.1-9 5.7-4.7 41.9 35.2v31.4l-47.6-41.2v-20.7zm22.9 5-14.7-11.7 14.7-12.3v24z"/>
-        <path id="nav_seg_c" class="nav-draw-path" clip-path="url(#nav_cp_center)" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="m141.6 109.1-24.3-20.8v-29.3l24.9-21.3c0.3-0.4 0.1-0.4 0.1-2.1v-31.6c0-1.5-1.6-2-2.6-1.1l-50.9 39.9c-0.4 0.4-0.6 0.8-0.6 1.2v8.8h-25.9v-9.4c0-0.5-0.3-0.9-0.6-1.1l-51.4-39.5c-1-0.8-2.7-0.1-2.7 1.2v31.9c0 0.5 0.2 1 0.6 1.3l24.7 21.1v29.8l-24.8 21.1c-0.4 0.3-0.5 0.7-0.5 1.2v35.6c0 1.5 1.9 2.2 2.9 1.3l51.2-43.6c0.4-0.3 0.6-0.8 0.6-1.2v-19.5l13.1 10.6 12.8-10.4v19.1c0 0.5 0.2 1 0.6 1.3l50.5 43.6c1 1 3.1 0.4 3.1-1.1v-35.7c0-0.5-0.4-1-0.8-1.3zm-50.2-64.5 47.6-36.9v28.4l-47.6 40.4v-31.9zm-80.7-37.3 48.4 36.8v32l-48.4-41.1v-27.7zm25.5 53.8 14.9 12.5-15 11.9 0.1-24.4zm22.9 40.3-48.4 41.2v-31.5l43-35.3 5.4 4.4v21.2zm16.2-11.8-13-10.8v-22.6h25.9v22.9l-12.9 10.5zm16.1-9 5.7-4.7 41.9 35.2v31.4l-47.6-41.2v-20.7zm22.9 5-14.7-11.7 14.7-12.3v24z"/>
-      </svg>
-    </div>
-  </a>
-
-  <div id="bubble-menu-container"></div>
+    <!-- Top-Left Birthday Brand -->
+    <a href="/" class="nav-brand">
+      <span>🎂</span> Daphne · 08.22
+    </a>
     
-    <div id="loading">Loading 3D Engine... 0%</div>
+    <div id="loading">
+      <div class="paw-loader">
+        <div class="paw paw-1">🐾</div>
+        <div class="paw paw-2">🐾</div>
+        <div class="paw paw-3">🐾</div>
+        <div class="paw paw-4">🐾</div>
+      </div>
+      <div class="loading-bow">🎀</div>
+    </div>
+
+
 
     <!-- Background Music Player -->
     <button id="bgm-toggle" class="bgm-btn">
       <span class="icon">🔇</span> Music: Off
     </button>
     <audio id="bgm" autoplay loop>
-      <!-- The user will drop their own love-point.mp3 here -->
       <source src="/audio/love-point.mp3" type="audio/mpeg">
     </audio>
+
+    <!-- 3D DriftWall Cinematic Parallax Photo Background -->
+    <div id="drift-wall-bg" style="position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: 0.72;"></div>
 
     <!-- Centered Dominant Canvas -->
     <canvas id="webgl-canvas"></canvas>
 
-    <!-- Scroll Sections with Alternating Layout -->
+    <!-- Photo Lightbox Modal -->
+    <div id="photo-modal">
+      <div class="modal-content">
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+        <div class="modal-img-wrap">
+          <img id="modal-img" src="" alt="Memory Photo" />
+        </div>
+        <h3 class="modal-title" id="modal-title">Memory</h3>
+        <p class="modal-desc" id="modal-desc">时光里的温柔记忆</p>
+      </div>
+    </div>
+
+
+    <!-- Scroll Sections with Scheme A: Rich Multimedia Handheld Scrapbook -->
     <div class="scroll-container">
       
-      <!-- Stage 1: Full Body (Right Text Layout) -->
+      <!-- Stage 1: Right Layout (Photo + Milestone + Warm Intro) -->
       <section class="scene-section layout-right" id="stage-1">
-        <div class="text-card">
-          <span class="badge">2023 / Foundation</span>
-          <h2 class="title gsap-split" id="title-1">SYSTEM FOUNDATIONS.</h2>
-          <p class="desc gsap-desc" id="desc-1">Deep diving into Computer Science & Embedded Systems. Building diagnostic toolkits, mastering I2C protocols, and writing Python sensor drivers from scratch.</p>
+        <div class="scrapbook-card stage-card">
+          <div class="washi-tape-top"></div>
+          
+          <!-- Polaroid Photo Preview -->
+          <div class="polaroid-frame">
+            <div class="polaroid-img-wrap">
+              <img src="/photos/photo1.jpg" alt="Sunny Smile" style="object-position: center 30%;"/>
+            </div>
+            <div class="polaroid-caption">
+              <span>✨ 🌙 街角夜色与甜笑</span>
+              <span class="polaroid-tag">#08.22 专属甜笑</span>
+            </div>
+          </div>
+
+          <div class="milestone-pill">
+            <span class="heart-pulse">💖</span> Special Day · 遇见你的每一刻都在发光
+          </div>
+          
+          <h2 class="card-title">To Dear Daphne ✨</h2>
+          <p class="card-desc">生活因为有你的笑容而变得格外明亮与温柔。今天是属于你的特别日子，愿所有美好与快乐如期而至 🎂</p>
         </div>
       </section>
 
-      <!-- Stage 2: Front Face Close Up (Right Text Layout, Model Left Shift) -->
-      <section class="scene-section layout-right" id="stage-2">
-        <div class="text-card">
-          <span class="badge">2024–2025 / Breakthrough</span>
-          <h2 class="title gsap-split" id="title-2">SENSOR FUSION AI.</h2>
-          <p class="desc gsap-desc" id="desc-2">Designed EcoSortNet capstone system. Fusing AS7343 spectral data, VL53L0X laser ranging & LJC18A3 inductive sensing into real-time neural classification & servo control.</p>
+      <!-- Stage 2: Left Layout (Vinyl Music Player + Dual Candid Photos) -->
+      <section class="scene-section layout-left" id="stage-2">
+        <div class="scrapbook-card stage-card">
+          <div class="washi-tape-top"></div>
+
+          <!-- Mini Vinyl Player Widget -->
+          <div class="vinyl-player-card">
+            <div class="vinyl-disc">
+              <div class="vinyl-center"></div>
+            </div>
+            <div class="track-info">
+              <h4 class="track-title">🎵 Friends Forever - 专属电台</h4>
+              <p class="track-artist">Daphne's Special Day</p>
+              <div class="waveform">
+                <div class="waveform-bar"></div>
+                <div class="waveform-bar"></div>
+                <div class="waveform-bar"></div>
+                <div class="waveform-bar"></div>
+                <div class="waveform-bar"></div>
+                <div class="waveform-bar"></div>
+                <div class="waveform-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Mini Candid Photos -->
+          <div class="dual-polaroid-row">
+            <div class="mini-polaroid">
+              <div class="mini-polaroid-img">
+                <img src="/photos/pet.jpg" alt="Sweet Memory" style="object-position: center 25%;"/>
+              </div>
+              <div class="mini-polaroid-text">🌸 治愈系阳光与萌宠</div>
+            </div>
+            <div class="mini-polaroid">
+              <div class="mini-polaroid-img">
+                <img src="/photos/photo3.jpg" alt="Cherry Blossom" />
+              </div>
+              <div class="mini-polaroid-text">🌸 蔚蓝海岸与微笑</div>
+            </div>
+          </div>
+          <p class="card-desc" style="font-size: 0.9rem; color: #bcaec7;">愿新的一岁，你能继续做那个无忧无虑的快乐女孩，去探索更大的世界！🎂</p>
         </div>
       </section>
 
-      <!-- Stage 3: Side Profile (Left Text Layout, Model Right Shift) -->
-      <section class="scene-section layout-left" id="stage-3">
-        <div class="text-card">
-          <span class="badge">2026 / Evolution</span>
-          <h2 class="title gsap-split" id="title-3">WEB3D & AGENTIC AI.</h2>
-          <p class="desc gsap-desc" id="desc-3">Scaling to full-stack engineering, WebGL 3D immersion, Sanity CMS architecture, and building intelligent AI agent workflows for future systems.</p>
+      <!-- Stage 3: Right Layout (Interactive Birthday Candle + Confetti Cannon + Wishes) -->
+      <section class="scene-section layout-right" id="stage-3">
+        <div class="scrapbook-card stage-card">
+
+          <div class="washi-tape-top"></div>
+
+          <!-- Birthday Wish Polaroid Photo Frame -->
+          <div class="polaroid-frame" style="transform: rotate(1.5deg);">
+            <div class="polaroid-img-wrap" style="height: 210px;">
+              <img id="wish-photo-img" src="/photos/photo4.jpg" alt="Making a Wish" />
+            </div>
+            <div class="polaroid-caption">
+              <span>🎂 许愿瞬间 · Make a Wish</span>
+              <span class="polaroid-tag">#08.22 专属心愿</span>
+            </div>
+          </div>
+
+          <!-- Interactive Birthday Cake & Wishing Box -->
+          <div class="cake-interactive-box">
+            <h3 style="margin: 0 0 0.2rem 0; font-size: 1.25rem; color: #fff;">Make a Birthday Wish ✨</h3>
+            <p style="margin: 0 0 0.8rem 0; font-size: 0.85rem; color: #ffd1dc;">为温珈娴点亮属于 08.22 的生日烛光</p>
+            <button class="wish-btn" id="wish-fireworks-btn">
+              <span>🕯️</span> 点亮烛光 · 许个愿吧 ✨
+            </button>
+          </div>
+
+          <div class="milestone-pill" style="border-color: rgba(255, 209, 102, 0.5);">
+            <span>🥂</span> FOREVER RADIANT · 生日大快乐
+          </div>
+
+          <h2 class="card-title">岁岁常欢愉，万事皆胜意 🌸</h2>
+          <p class="card-desc">温珈娴，祝你生日快乐！愿你眼里有星河，心中有暖阳；无论走到哪里，都被世界温柔以待，永远闪闪发光 ✨</p>
         </div>
       </section>
 
-      <!-- Stage 4: 3D Orbital Text Ring (Interactive 3D Drag Control) -->
+      <!-- Stage 4: 3D Orbital Photo Ring (Interactive 3D Carousel & Drag Control) -->
       <section class="scene-section layout-center" id="stage-4">
-        <div id="drag-hint" style="position: absolute; bottom: 8vh; padding: 0.6rem 1.4rem; background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); border-radius: 30px; border: 1px solid rgba(255,64,129,0.4); color: #00ffcc; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.08em; pointer-events: none; opacity: 0; transition: opacity 0.6s;">
-          🖱️ Drag to Rotate | Hold Ctrl + Scroll to Zoom
-        </div>
+        <!-- Interactive 3D Canvas in Background -->
       </section>
 
-      <!-- Bottom scroll spacer for silky smooth boundary scrubbing -->
-      <div style="height: 40vh;"></div>
+      <!-- Extended bottom scroll spacer for smooth scrubbing into Stage 4 -->
+      <div style="height: 100vh;"></div>
 
     </div>
 
     <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script type="module" src="/src/main.js"></script>
     <script type="module" src="/src/3d-demo.js"></script>
+
+    <!-- Interactive Birthday Confetti Script -->
+    <script>
+      const wishBtn = document.getElementById('wish-fireworks-btn')
+      const cakeIcon = document.getElementById('cake-icon')
+      if (wishBtn) {
+        wishBtn.addEventListener('click', () => {
+          // Confetti Explosion
+          if (typeof confetti === 'function') {
+            confetti({
+              particleCount: 120,
+              spread: 80,
+              origin: { y: 0.6 },
+              colors: ['#ff758c', '#ff7eb3', '#ffd166', '#ffffff', '#b388ff']
+            })
+            setTimeout(() => {
+              confetti({
+                particleCount: 80,
+                angle: 60,
+                spread: 55,
+                origin: { x: 0 },
+                colors: ['#ff80ab', '#ffd1dc', '#ffd166']
+              })
+              confetti({
+                particleCount: 80,
+                angle: 120,
+                spread: 55,
+                origin: { x: 1 },
+                colors: ['#ff80ab', '#ffd1dc', '#ffd166']
+              })
+            }, 300)
+          }
+
+          if (cakeIcon) {
+            cakeIcon.innerText = '✨🎂✨'
+            cakeIcon.style.transform = 'scale(1.3)'
+          }
+
+          wishBtn.innerHTML = '<span>🌟</span> 愿望已送达星空！愿你万事胜意 💖'
+          wishBtn.style.background = 'linear-gradient(135deg, #ff758c, #b388ff)'
+          wishBtn.style.color = '#fff'
+        })
+      }
+    </script>
+
+  <!-- Must be last: overrides style.css's global cursor:none !important -->
+  <style>
+    html, html *, html *::before, html *::after { cursor: auto !important; }
+    html a, html button, html .bgm-btn, html .nav-brand, html .modal-close, html .wish-btn { cursor: pointer !important; }
+    html #webgl-canvas { cursor: grab !important; }
+    html #webgl-canvas.dragging { cursor: grabbing !important; }
+  </style>
   </body>
 </html>

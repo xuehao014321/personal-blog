@@ -3,8 +3,7 @@ import './glitch.css'
 import './bubble-menu.css'
 import './spiderverse-button.css'
 import './scrambled-text.css'
-import { sanityClient, POSTS_QUERY, PROJECTS_QUERY, ABOUT_QUERY } from './sanity.js'
-import { initAsciiText } from './ascii-text.js'
+import { getBlogPosts, getProjects, getAboutItems } from './content.js'
 import { initBubbleMenu } from './bubble-menu.js'
 import { initScrambledText } from './scrambled-text.js'
 import { init3DScene } from './3d-scene.js'
@@ -27,15 +26,19 @@ initScrambledText('.scramble-line', {
   scrambleChars: '01.:/\\|'
 });
 
-// Initialize ASCII Text for Homepage Hero
-initAsciiText('#hero-ascii-left', '薛');
-initAsciiText('#hero-ascii-right', '皓');
-
 // ─── Render blog post card HTML ───────────────────────────────────────────────
 function renderPostCard(post) {
   const tags = (post.tags || []).join(' · ')
-  const link = post.link || '#'
+  const hasLink = Boolean(post.link && post.link !== '#')
+  const isGitHub = hasLink && /^https?:\/\/(www\.)?github\.com/i.test(post.link)
+  const linkLabel = isGitHub ? 'View Repo ↗' : 'Read Article ↗'
+  const linkHtml = hasLink
+    ? `<a href="${post.link}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">${linkLabel}</a>`
+    : ''
   const readTime = post.readTime ? `<span class="read-time">${post.readTime} min read</span>` : ''
+  const footerHtml = (linkHtml || readTime)
+    ? `<div class="card-links">${linkHtml}${readTime}</div>`
+    : ''
   return `
     <div class="bento-item gs_reveal" style="opacity:0;transform:translateY(40px)">
       <span class="tag">${tags}</span>
@@ -43,10 +46,7 @@ function renderPostCard(post) {
         <h3>${post.title}</h3>
         <p>${post.excerpt || ''}</p>
       </div>
-      <div class="card-links">
-        <a href="${link}" class="card-link card-link--primary" ${link !== '#' ? 'target="_blank" rel="noopener"' : ''}>Read Article ↗</a>
-        ${readTime}
-      </div>
+      ${footerHtml}
     </div>
   `
 }
@@ -65,13 +65,13 @@ function renderProjectCard(project) {
 
   let linksHtml = ''
   if (project.githubLink) {
-    linksHtml += `<a href="${project.githubLink}" class="card-link" target="_blank">GitHub ↗</a>\n`
+    linksHtml += `<a href="${project.githubLink}" class="card-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a>\n`
   }
   if (project.demoLink) {
-    linksHtml += `<a href="${project.demoLink}" class="card-link card-link--primary" target="_blank">Live Demo ↗</a>\n`
+    linksHtml += `<a href="${project.demoLink}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>\n`
   }
   if (project.reportLink) {
-    linksHtml += `<a href="${project.reportLink}" class="card-link card-link--primary" target="_blank">Technical Report ↗</a>\n`
+    linksHtml += `<a href="${project.reportLink}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">Technical Report ↗</a>\n`
   }
 
   return `
@@ -109,12 +109,17 @@ function renderAboutCard(item) {
 
   let linksHtml = ''
   if (item.links && item.links.length > 0) {
-    const linkItems = item.links.map(l => {
-      const cls = l.isPrimary ? 'card-link card-link--primary' : 'card-link'
-      const target = l.url && l.url.startsWith('http') ? 'target="_blank"' : ''
-      return `<a href="${l.url || '#'}" class="${cls}" ${target}>${l.title} ↗</a>`
-    }).join('\n')
-    linksHtml = `<div class="card-links">${linkItems}</div>`
+    const linkItems = item.links
+      .filter(l => l.url && l.url !== '#')
+      .map(l => {
+        const cls = l.isPrimary ? 'card-link card-link--primary' : 'card-link'
+        const isExternal = /^https?:\/\//i.test(l.url)
+        const attrs = isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''
+        return `<a href="${l.url}" class="${cls}" ${attrs}>${l.title} ↗</a>`
+      }).join('\n')
+    if (linkItems) {
+      linksHtml = `<div class="card-links">${linkItems}</div>`
+    }
   }
 
   return `
@@ -131,43 +136,48 @@ function renderAboutCard(item) {
   `
 }
 
-// ─── Shared function to wire up GSAP and hover effects ────────────────────────
-function wireUpInteractions() {
-  gsap.utils.toArray('.gs_reveal').forEach(elem => {
-    if (!elem.dataset.gsapReady) {
-      elem.dataset.gsapReady = 'true'
-      gsap.to(elem, {
-        scrollTrigger: {
-          trigger: elem,
-          start: 'top 85%',
-          toggleActions: 'play none none reverse',
-        },
-        y: 0,
-        opacity: 1,
-        duration: 1,
-        ease: 'power3.out',
-      })
-    }
+function attachSpotlight(item) {
+  if (!item || item.dataset.spotlight) return
+  item.dataset.spotlight = 'true'
+  item.addEventListener('mousemove', e => {
+    const rect = item.getBoundingClientRect()
+    item.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`)
+    item.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`)
   })
-
-  document.querySelectorAll('.bento-item').forEach(item => {
-    if (!item.dataset.spotlight) {
-      item.dataset.spotlight = 'true'
-      item.addEventListener('mousemove', e => {
-        const rect = item.getBoundingClientRect()
-        item.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`)
-        item.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`)
-      })
-    }
-  })
-
-  ScrollTrigger.refresh()
 }
 
-// ─── Fetch posts from Sanity and inject into year containers ──────────────────
+// ─── Shared function to wire up GSAP and hover effects ────────────────────────
+function wireUpInteractions() {
+  if (window.gsap) {
+    gsap.utils.toArray('.gs_reveal').forEach(elem => {
+      if (!elem.dataset.gsapReady) {
+        elem.dataset.gsapReady = 'true'
+        gsap.to(elem, {
+          scrollTrigger: {
+            trigger: elem,
+            start: 'top 85%',
+            toggleActions: 'play none none reverse',
+          },
+          y: 0,
+          opacity: 1,
+          duration: 1,
+          ease: 'power3.out',
+        })
+      }
+    })
+  }
+
+  document.querySelectorAll('.bento-item').forEach(attachSpotlight)
+
+  if (typeof ScrollTrigger !== 'undefined') {
+    ScrollTrigger.refresh()
+  }
+}
+
+// ─── Load blog posts from local data and inject into year containers ──────────
 async function loadBlogPosts() {
   try {
-    const posts = await sanityClient.fetch(POSTS_QUERY)
+    const posts = await getBlogPosts()
     if (!posts || posts.length === 0) return
 
     const byYear = {}
@@ -177,74 +187,82 @@ async function loadBlogPosts() {
       byYear[y].push(post)
     })
 
-    let injected = false
+    const wheelJobs = []
     Object.entries(byYear).forEach(([year, yearPosts]) => {
       const container = document.getElementById(`posts-${year}`)
-      if (!container) return
-      
+      if (!container || yearPosts.length === 0) return
+
       // Render ALL years as a 3D OptionWheel to ensure consistent layout height!
-      if (yearPosts.length > 0) {
-        import('./option-wheel.js').then(module => {
-          container.innerHTML = ''; // Clear container
+      const job = import('./option-wheel.js').then(module => {
+        container.innerHTML = ''; // Clear container
 
-          // Wrapper for the scrollable wheel
-          const wheelWrapper = document.createElement('div');
-          wheelWrapper.setAttribute('data-lenis-prevent', 'true');
-          
-          // Wrapper for the detailed bento card
-          const infoWrapper = document.createElement('div');
-          infoWrapper.className = 'wheel-info-wrapper';
+        // Wrapper for the scrollable wheel
+        const wheelWrapper = document.createElement('div');
+        wheelWrapper.setAttribute('data-lenis-prevent', 'true');
+        
+        // Wrapper for the detailed bento card
+        const infoWrapper = document.createElement('div');
+        infoWrapper.className = 'wheel-info-wrapper';
 
-          container.appendChild(wheelWrapper);
-          container.appendChild(infoWrapper);
+        container.appendChild(wheelWrapper);
+        container.appendChild(infoWrapper);
 
-          // Get just the concise titles for the wheel
-          const titleItems = yearPosts.map(post => `<div class="wheel-title-text">${post.title}</div>`);
+        // Get just the concise titles for the wheel
+        const titleItems = yearPosts.map(post => `<div class="wheel-title-text">${post.title}</div>`);
 
-          new module.OptionWheel(wheelWrapper, {
-            items: titleItems,
-            rowH: 80, // Tighter spacing for titles
-            curve: 1.2, 
-            tilt: 12,   
-            fade: 0.65,
-            minOpacity: 0.05,
-            inset: 10,
-            side: parseInt(year) % 2 === 0 ? 'right' : 'left',
-            onChange: (idx) => {
-               // Update info wrapper with the full card when a wheel item is selected
-               infoWrapper.innerHTML = renderPostCard(yearPosts[idx]);
-               // Play a simple fade-in/slide-up animation for the card
-               if (window.gsap) {
-                 window.gsap.fromTo(
-                   infoWrapper.children[0], 
-                   { opacity: 0, y: 15 }, 
-                   { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }
-                 );
-               }
+        new module.OptionWheel(wheelWrapper, {
+          items: titleItems,
+          rowH: 80, // Tighter spacing for titles
+          curve: 1.2, 
+          tilt: 12,   
+          fade: 0.65,
+          minOpacity: 0.05,
+          inset: 10,
+          side: parseInt(year, 10) % 2 === 0 ? 'right' : 'left',
+          onChange: (idx) => {
+            // Update info wrapper with the full card when a wheel item is selected
+            infoWrapper.innerHTML = renderPostCard(yearPosts[idx]);
+            const card = infoWrapper.children[0];
+            if (card) {
+              attachSpotlight(card);
+              if (window.gsap) {
+                window.gsap.fromTo(
+                  card, 
+                  { opacity: 0, y: 15 }, 
+                  { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }
+                );
+              }
             }
-          });
-
-          // Render the default article immediately on load to prevent layout shifts
-          infoWrapper.innerHTML = renderPostCard(yearPosts[0]);
-          if (window.gsap && infoWrapper.children[0]) {
-             window.gsap.set(infoWrapper.children[0], { opacity: 1, y: 0 });
           }
         });
-      }
-      
-      injected = true
+
+        // Render the default article immediately on load to prevent layout shifts
+        infoWrapper.innerHTML = renderPostCard(yearPosts[0]);
+        const initialCard = infoWrapper.children[0];
+        if (initialCard) {
+          attachSpotlight(initialCard);
+          if (window.gsap) {
+            window.gsap.set(initialCard, { opacity: 1, y: 0 });
+          }
+        }
+      });
+
+      wheelJobs.push(job)
     })
 
-    if (injected) wireUpInteractions()
+    if (wheelJobs.length > 0) {
+      await Promise.all(wheelJobs)
+      wireUpInteractions()
+    }
   } catch (err) {
-    console.warn('Sanity fetch failed, blog posts will not load.', err)
+    console.warn('Local blog posts load failed.', err)
   }
 }
 
-// ─── Fetch projects from Sanity and inject into category containers ───────────
+// ─── Load projects from local data and inject into category containers ────────
 async function loadProjects() {
   try {
-    const projects = await sanityClient.fetch(PROJECTS_QUERY)
+    const projects = await getProjects()
     if (!projects || projects.length === 0) return
 
     const byCategory = { HW: [], FS: [], AI: [] }
@@ -263,14 +281,14 @@ async function loadProjects() {
 
     if (injected) wireUpInteractions()
   } catch (err) {
-    console.warn('Sanity fetch failed, projects will not load.', err)
+    console.warn('Local projects load failed.', err)
   }
 }
 
-// ─── Fetch about items from Sanity and inject into section containers ─────────
+// ─── Load about items from local data and inject into section containers ──────
 async function loadAboutItems() {
   try {
-    const items = await sanityClient.fetch(ABOUT_QUERY)
+    const items = await getAboutItems()
     if (!items || items.length === 0) return
 
     const bySection = { bio: [], edu: [], skills: [] }
@@ -289,7 +307,7 @@ async function loadAboutItems() {
 
     if (injected) wireUpInteractions()
   } catch (err) {
-    console.warn('Sanity fetch failed, about items will not load.', err)
+    console.warn('Local about items load failed.', err)
   }
 }
 
@@ -318,8 +336,9 @@ const lenis = new Lenis({
 });
 window.lenis = lenis;
 
-// Sync Lenis with GSAP ScrollTrigger to eliminate backward scroll stuttering
+// Sync Lenis with GSAP ScrollTrigger (single ticker registration)
 if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
   lenis.on('scroll', ScrollTrigger.update);
 
   window.gsap.ticker.add((time) => {
@@ -334,33 +353,42 @@ if (window.gsap && window.ScrollTrigger) {
   requestAnimationFrame(raf);
 }
 
-// Integrate Lenis with GSAP ScrollTrigger
-gsap.registerPlugin(ScrollTrigger);
-lenis.on('scroll', ScrollTrigger.update);
-gsap.ticker.add((time) => {
-  lenis.raf(time * 1000);
-});
-gsap.ticker.lagSmoothing(0);
-
 
 // 2. Custom Cursor Logic
 const cursorDot = document.querySelector('.cursor-dot');
 const cursorOutline = document.querySelector('.cursor-outline');
 
-window.addEventListener('mousemove', (e) => {
-  const posX = e.clientX;
-  const posY = e.clientY;
+if (cursorDot && cursorOutline) {
+  window.addEventListener('mousemove', (e) => {
+    const posX = e.clientX;
+    const posY = e.clientY;
 
-  cursorDot.style.left = `${posX}px`;
-  cursorDot.style.top = `${posY}px`;
+    cursorDot.style.left = `${posX}px`;
+    cursorDot.style.top = `${posY}px`;
 
-  gsap.to(cursorOutline, {
-    x: posX,
-    y: posY,
-    duration: 0.15,
-    ease: "power2.out"
+    if (window.gsap) {
+      gsap.to(cursorOutline, {
+        x: posX,
+        y: posY,
+        duration: 0.15,
+        ease: "power2.out"
+      });
+    }
   });
-});
+}
+
+// Hero CTA ("DISCOVER MY WORK") smooth scroll to timeline
+const discoverBtn = document.querySelector('.spiderverse-button');
+const timelineView = document.getElementById('timeline-view');
+if (discoverBtn && timelineView) {
+  discoverBtn.addEventListener('click', () => {
+    if (window.lenis) {
+      window.lenis.scrollTo(timelineView, { offset: -40 });
+    } else {
+      timelineView.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+}
 
 const magneticElements = document.querySelectorAll('.magnetic, .magnetic-link, .nav-item');
 magneticElements.forEach(el => {
@@ -394,54 +422,22 @@ magneticElements.forEach(el => {
 });
 
 
-// 3. Spotlight Hover effect for Bento Items
-document.querySelectorAll('.bento-item').forEach(item => {
-  if (!item.dataset.spotlight) {
-    item.dataset.spotlight = 'true'
-    item.addEventListener('mousemove', e => {
-      const rect = item.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      item.style.setProperty('--mouse-x', `${x}px`);
-      item.style.setProperty('--mouse-y', `${y}px`);
-    });
-  }
-});
+// 3. Spotlight Hover & GSAP Reveal for static elements
+wireUpInteractions();
 
 
-// 4. GSAP Entrance Animations (Hero)
-const tl = gsap.timeline();
-tl.to(".line-inner", {
-  y: "0%", duration: 1.2, stagger: 0.1, ease: "power4.out", delay: 0.2
-})
-.to(".hero-subtitle", {
-  opacity: 1, y: 0, duration: 1, ease: "power3.out"
-}, "-=0.8")
-.to(".cta-button", {
-  opacity: 1, y: 0, duration: 1, ease: "power3.out"
-}, "-=0.8")
-.from(".hero-image", {
-  opacity: 0, y: 100, duration: 1.8, ease: "power2.out"
-}, "-=1.2");
-
-
-// 5. GSAP ScrollTrigger Animations (Content Blocks)
-gsap.utils.toArray('.gs_reveal').forEach(elem => {
-  gsap.to(elem, {
-    scrollTrigger: {
-      trigger: elem,
-      start: "top 85%",
-      toggleActions: "play none none reverse"
-    },
-    y: 0,
-    opacity: 1,
-    duration: 1,
-    ease: "power3.out"
+// 4. GSAP Entrance Animations (Hero image)
+if (window.gsap && document.querySelector('.hero-image')) {
+  gsap.from('.hero-image', {
+    opacity: 0,
+    y: 100,
+    duration: 1.8,
+    ease: 'power2.out'
   });
-});
+}
 
 
-// 6. ScrollSpy Logic (Left Sidebar syncs with Right Content)
+// 5. ScrollSpy Logic (Left Sidebar syncs with Right Content)
 const sections = document.querySelectorAll('.content-section');
 const navItems = document.querySelectorAll('.nav-item');
 
@@ -476,7 +472,7 @@ navItems.forEach(item => {
   });
 });
 
-// 7. Interactive Wave Path (Day/Night Divider)
+// 6. Interactive Wave Path (Day/Night Divider)
 const wavePath = document.querySelector('.wave-path');
 const waveHoverArea = document.querySelector('.wave-hover-area');
 
@@ -543,59 +539,6 @@ if (wavePath && waveHoverArea) {
     animateOut();
   });
 }
-
-// 8. Timeline sidebar scroll-spy (for index.html blog section)
-const timelineEntries = document.querySelectorAll('.timeline-entry');
-if (timelineEntries.length > 0) {
-  const timelineTargets = Array.from(timelineEntries).map(e => document.getElementById(e.dataset.target));
-
-  timelineTargets.forEach((section, index) => {
-    if (!section) return;
-    ScrollTrigger.create({
-      trigger: section,
-      start: 'top center',
-      end: 'bottom center',
-      onEnter: () => setActiveTimeline(index),
-      onEnterBack: () => setActiveTimeline(index),
-    });
-  });
-
-  function setActiveTimeline(activeIndex) {
-    timelineEntries.forEach((entry, i) => {
-      entry.classList.toggle('active', i === activeIndex);
-    });
-  }
-
-  // Click to scroll
-  timelineEntries.forEach(entry => {
-    entry.addEventListener('click', () => {
-      const target = document.getElementById(entry.dataset.target);
-      if (target) lenis.scrollTo(target, { offset: -120 });
-    });
-  });
-}
-
-// 9. Skill bar entrance animation (for about.html)
-const skillBars = document.querySelectorAll('.skill-bar-fill');
-if (skillBars.length > 0) {
-  // Store target widths then reset to 0 for animation
-  skillBars.forEach(bar => {
-    const targetWidth = bar.style.width;
-    bar.dataset.targetWidth = targetWidth;
-    bar.style.width = '0%';
-
-    ScrollTrigger.create({
-      trigger: bar,
-      start: 'top 85%',
-      onEnter: () => {
-        bar.style.width = bar.dataset.targetWidth;
-      }
-    });
-  });
-}
-
-
-
 
 // ── Splash Screen & Navbar Logo Animation ──
 window.addEventListener('load', () => {

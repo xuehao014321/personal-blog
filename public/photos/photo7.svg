@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+    <defs>
+      <linearGradient id="g6" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fa709a" />
+        <stop offset="100%" stop-color="#fee140" />
+      </linearGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#g6)" rx="16" />
+    <circle cx="300" cy="320" r="140" fill="rgba(255,255,255,0.18)" />
+    <circle cx="300" cy="320" r="90" fill="rgba(255,255,255,0.28)" />
+    <text x="300" y="315" font-family="sans-serif" font-size="64" text-anchor="middle" fill="#ffffff">✨</text>
+    <text x="300" y="380" font-family="sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="#ffffff" letter-spacing="3">MEMORY 07</text>
+    <text x="300" y="440" font-family="sans-serif" font-size="22" text-anchor="middle" fill="rgba(255,255,255,0.92)">Dreamy Cloud</text>
+    <rect x="80" y="600" width="440" height="2" fill="rgba(255,255,255,0.3)" />
+    <text x="300" y="660" font-family="sans-serif" font-size="20" text-anchor="middle" fill="#ffffff" letter-spacing="1">温柔的云朵与你</text>
+  </svg>

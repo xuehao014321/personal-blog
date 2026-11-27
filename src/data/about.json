@@ -1,0 +1,145 @@
+[
+  {
+    "title": "Xue Hao (薛皓) — Hardware-Software Systems & AI Engineer",
+    "section": "bio",
+    "tag": "Profile · 2026",
+    "subtitle": "UTAR B.I.T. (Hons) Graduate · Incoming NTU M.Sc. (Communications Engineering)",
+    "description": [
+      "Completed B.I.T. (Honours) in Communications and Networking at UTAR (CGPA 3.37 / 4.00) and incoming M.Sc. candidate in Communications Engineering at Nanyang Technological University (NTU, Jan 2027 intake).",
+      "Focused on bridging embedded hardware interfacing, full-stack systems, and multi-LLM agentic workflows — targeting Pre-sales Design-In FAE, Forward Deployed Engineer (FDE), and Robotics Solutions Engineer roles across embodied AI, LiDAR/sensors, and automotive electronics."
+    ],
+    "links": [
+      {
+        "title": "Live Site",
+        "url": "https://personal-blog.xuehao014321.workers.dev/",
+        "isPrimary": true
+      },
+      {
+        "title": "Email (Gmail)",
+        "url": "mailto:xuehao014321@gmail.com",
+        "isPrimary": false
+      },
+      {
+        "title": "QQ Mail",
+        "url": "mailto:1454068821@qq.com",
+        "isPrimary": false
+      },
+      {
+        "title": "Email (NTU)",
+        "url": "mailto:XU0011AO@e.ntu.edu.sg",
+        "isPrimary": false
+      },
+      {
+        "title": "GitHub",
+        "url": "https://github.com/xuehao014321",
+        "isPrimary": false
+      }
+    ],
+    "orderNumber": 1
+  },
+  {
+    "title": "Shanghai Raojee Technology Co., Ltd. (上海绕迹科技有限公司)",
+    "section": "bio",
+    "tag": "Internship · 2025.10 – 2026.01",
+    "subtitle": "Software Development & Technical Delivery Intern · Shanghai",
+    "description": [
+      "Delivered Web POS and membership apps onto Hikvision Android terminals (HEOP platform): converted .pk8/.pem certificates to .jks, integrated HikSDK, adapted WebViewFactory via reflection hookWebView() to bypass privileged APK WebView restrictions, debugged over adb, authored the merchant User Manual, and conducted on-site training at Qibao Old Town.",
+      "Built rapid pre-sales customer PoCs including a Grand NeoBay WeChat Mini Program interactive demo for client executive reporting, a Flask + Blender 3D crowd-density visualization PoC, and Python regex/JSON cleaning pipelines for BD lead generation."
+    ],
+    "orderNumber": 2
+  },
+  {
+    "title": "Nanyang Technological University (NTU), Singapore",
+    "section": "edu",
+    "tag": "Incoming · Jan 2027",
+    "subtitle": "M.Sc. in Communications Engineering · School of EEE (CE254)",
+    "description": [
+      "Admitted for AY2026/2027 Semester 2 (classes start Jan 11, 2027; expected graduation Jan 2028).",
+      "Planned coursework focuses on Computer Control Networks (CAN and industrial networks), Computer Networks, Image Analysis & Pattern Recognition, and Signal Processing / Machine Learning (SPML/CCA) electives."
+    ],
+    "stats": [
+      {
+        "value": "2027.01",
+        "label": "Intake Start"
+      },
+      {
+        "value": "2028.01",
+        "label": "Expected Grad."
+      },
+      {
+        "value": "CE254",
+        "label": "EEE Program"
+      }
+    ],
+    "orderNumber": 1
+  },
+  {
+    "title": "Universiti Tunku Abdul Rahman (UTAR), Malaysia",
+    "section": "edu",
+    "tag": "Completed · 2023.10 – 2026.10",
+    "subtitle": "B.I.T. (Honours) in Communications and Networking",
+    "description": [
+      "Completed English-medium Honours degree with Upper Second Class Honours (CGPA 3.37 / 4.00).",
+      "FYP2 capstone EcoSortNet integrated Raspberry Pi 5 sensor fusion, MobileNetV2 edge inference, and Moonshot Kimi K2.6 cloud fallback, achieving 89.5% classification accuracy (n=200) and 670ms average edge latency."
+    ],
+    "stats": [
+      {
+        "value": "3.37",
+        "label": "CGPA / 4.00"
+      },
+      {
+        "value": "2nd Upper",
+        "label": "Honours Class"
+      },
+      {
+        "value": "89.5%",
+        "label": "FYP2 Accuracy"
+      }
+    ],
+    "orderNumber": 2
+  },
+  {
+    "title": "TRIZ Level-1 Certification",
+    "section": "edu",
+    "tag": "Certification",
+    "subtitle": "Systematic Innovation & Engineering Contradiction Analysis",
+    "description": [
+      "Certified at TRIZ Level-1 for structured inventive problem-solving, physical contradiction resolution, and root-cause tradeoff analysis across hardware-software system design."
+    ],
+    "orderNumber": 3
+  },
+  {
+    "title": "USM Varsity Hackathon 2026",
+    "section": "edu",
+    "tag": "Hackathon · 2026",
+    "subtitle": "VHACK_TrustGuard-AI",
+    "description": [
+      "Participated in USM Varsity Hackathon 2026 developing VHACK_TrustGuard-AI, applying rapid AI prototyping and end-to-end system integration under competition time constraints."
+    ],
+    "orderNumber": 4
+  },
+  {
+    "title": "Hands-On Engineering & Production Stack",
+    "section": "skills",
+    "tag": "Verified · Hands-On",
+    "subtitle": "Built, debugged, and shipped in physical hardware prototypes, desktop binaries, and web systems",
+    "description": [
+      "<strong>Hardware &amp; Embedded Interfacing:</strong> Raspberry Pi 5 (/dev/gpiochip4, lgpio), I2C (0x29/0x39), UART, PWM (MG996R/SG90), isolated 24V/5V/3.3V domains with 1000µF/2200µF decoupling, voltage dividers &amp; DST-1R2P-N / PC817 optocouplers, Android HEOP signing &amp; adb.",
+      "<strong>Languages &amp; Full-Stack Systems:</strong> Python, C/C++, Node.js / Express 5, SQLite3, PyQt5 / PyQt6, Playwright, Three.js / Vite / OGL / Lenis, Flask, Blender.",
+      "<strong>AI &amp; Agentic Workflows:</strong> PyTorch MobileNetV2 edge inference, Multi-LLM orchestration &amp; fallback chains (GitHub Models, Groq, Google Gemini, Moonshot Kimi, DeepSeek), custom StateGraph checkpointing, rule-first + verbatim verification."
+    ],
+    "orderNumber": 1
+  },
+  {
+    "title": "Studied & Lab-Simulated Fundamentals",
+    "section": "skills",
+    "tag": "Lab / Conceptual · Non-Production",
+    "subtitle": "Protocols, diagnostics, and robotics middleware practiced via coursework and C++/Python lab simulations",
+    "description": [
+      "<strong>Buses, Power &amp; MCU Rules:</strong> SPI (4-wire full-duplex push-pull), CAN/RS485 differential signaling &amp; 120Ω/60Ω termination, Buck+LDO ripple filtering, flyback diode protection, 12-bit ADC &amp; RC anti-aliasing, C volatile &amp; ISR rules.",
+      "<strong>Linux Networking Labs:</strong> UDP packet-drop diagnostics (tcpdump, ethtool, netstat, SO_RCVBUF tuning, producer-consumer multi-threading) verified in local socket labs.",
+      "<strong>Robotics Middleware (Conceptual / Studied Only):</strong> ROS2 architecture (Topic, Service, DDS, TF, rviz2, ros2 bag) — studied conceptually; not yet deployed on a production robot."
+    ],
+    "orderNumber": 2
+  }
+]
