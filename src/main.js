@@ -77,6 +77,7 @@ function renderPostCard(post, lang = getCurrentLang()) {
 const projectMediaStore = new Map()
 let mediaVideoObserver = null
 let lightboxState = null
+let projectScrollTriggers = []
 
 function escapeAttr(str) {
   return String(str ?? '')
@@ -132,20 +133,38 @@ function bindCursorHover(el) {
   })
 }
 
-// ─── Render project card HTML ─────────────────────────────────────────────────
+// ─── Render project card HTML (3-Band PPT Slide Box Architecture) ───────────
 function renderProjectCard(project, lang = getCurrentLang(), layoutMeta = {}) {
-  const tags = (project.tags || []).join(' · ')
+  const tagsList = Array.isArray(project.tags) ? project.tags.filter(Boolean) : []
   const mediaList = Array.isArray(project.media) ? project.media.filter(m => m && m.src) : []
   const hasMedia = mediaList.length > 0
-  const numMatch = String(project.projectNumber || '').match(/^\d{2}/)
-  const numCode = numMatch ? numMatch[0] : ''
+  const rawNum = String(project.projectNumber || '').trim()
+  const totalStr = String(layoutMeta.total || 9).padStart(2, '0')
+  const indexStr = String((layoutMeta.index ?? 0) + 1).padStart(2, '0')
+  const numPrefix = rawNum.includes('·') ? rawNum : `${rawNum || indexStr} / ${totalStr}`
+  const numMatch = rawNum.match(/^\d{2}/)
+  const numCode = numMatch ? numMatch[0] : indexStr
   const projectKey = escapeAttr(project.id || project.slug || project.projectNumber || project.title || 'proj')
+
+  const catMap = {
+    HW: t('projects.nav.hw', lang),
+    FS: t('projects.nav.fs', lang),
+    AI: t('projects.nav.ai', lang)
+  }
+  const catLabel = catMap[project.category] || catMap.HW
+
+  const tagsChipsHtml = tagsList
+    .map(tag => `<span class="slide-tag">${escapeAttr(tag)}</span>`)
+    .join('')
 
   const descriptionHtml = (project.description || [])
     .map((p, i) => `<p ${i > 0 ? 'style="margin-top: 0.75rem;"' : ''}>${p}</p>`)
     .join('')
 
-  const metricsHtml = (project.metrics && project.metrics.length > 0)
+  const hasMetrics = Array.isArray(project.metrics) && project.metrics.length > 0
+  const highlightsList = Array.isArray(project.highlights) ? project.highlights.filter(Boolean) : []
+
+  const metricsHtml = hasMetrics
     ? `<div class="project-metrics">${project.metrics.map(m => `
         <div class="project-metric">
           <span class="metric-value">${m.value}</span>
@@ -154,7 +173,11 @@ function renderProjectCard(project, lang = getCurrentLang(), layoutMeta = {}) {
       `).join('')}</div>`
     : ''
 
-  const highlightsHtml = (project.highlights || [])
+  const specsHtml = (!hasMetrics && highlightsList.length > 0)
+    ? `<div class="slide-specs">${highlightsList.slice(0, 4).map(h => `<div class="slide-spec-item">${h}</div>`).join('')}</div>`
+    : ''
+
+  const highlightsHtml = highlightsList
     .map(h => `<span class="highlight">${h}</span>`)
     .join('')
 
@@ -168,77 +191,53 @@ function renderProjectCard(project, lang = getCurrentLang(), layoutMeta = {}) {
   if (project.reportLink) {
     linksHtml += `<a href="${project.reportLink}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">${t('card.techReport', lang)}</a>\n`
   }
+  if (hasMedia) {
+    linksHtml += `<button type="button" class="card-link card-link--ghost slide-inspect-btn" data-project-key="${projectKey}">${t('media.inspectBtn', lang)}</button>\n`
+  }
+
+  const bottomLeftBlockHtml = metricsHtml || specsHtml
+  const footerLeftHtml = (hasMetrics && highlightsHtml)
+    ? `<div class="project-highlights">${highlightsHtml}</div>`
+    : `<span class="slide-deck-mark">${numCode} · ${catLabel}</span>`
 
   const idAttr = project.id ? `id="${escapeAttr(project.id)}"` : ''
   const classes = [
     'bento-item',
     'project-card',
+    'project-slide',
     project.featured ? 'project-card--featured' : '',
-    hasMedia ? 'project-card--with-media' : '',
-    hasMedia && layoutMeta.reverse ? 'project-card--reverse' : '',
-    !hasMedia && layoutMeta.solo ? 'project-card--solo' : ''
+    hasMedia ? 'project-slide--with-media' : 'project-slide--text-only'
   ].filter(Boolean).join(' ')
 
-  if (!hasMedia) {
-    return `
-      <div ${idAttr} class="${classes}">
-        <div class="project-card-head">
-          <div class="project-number">${project.projectNumber || ''}</div>
-          <span class="tag">${tags}</span>
-        </div>
-        <div>
-          <h3>${project.title || ''}</h3>
-          ${descriptionHtml}
-          ${metricsHtml}
-          ${highlightsHtml ? `<div class="project-highlights">${highlightsHtml}</div>` : ''}
-        </div>
-        ${linksHtml ? `<div class="card-links">${linksHtml}</div>` : ''}
-      </div>
-    `
-  }
+  let mediaStageHtml = ''
+  if (hasMedia) {
+    const totalCount = mediaList.length
+    const initialIndex = Math.max(0, Math.min(totalCount - 1, layoutMeta.initialSlide || 0))
+    const firstMedia = mediaList[initialIndex]
+    const figLabel = `${t('media.fig', lang)} ${String(initialIndex + 1).padStart(2, '0')}${totalCount > 1 ? ` / ${String(totalCount).padStart(2, '0')}` : ''}`
+    const navButtonsHtml = totalCount > 1
+      ? `
+        <button type="button" class="media-nav-btn media-nav-btn--prev" aria-label="${escapeAttr(t('media.prev', lang))}">‹</button>
+        <button type="button" class="media-nav-btn media-nav-btn--next" aria-label="${escapeAttr(t('media.next', lang))}">›</button>
+      `
+      : ''
+    const thumbsHtml = totalCount > 1
+      ? `<div class="media-thumbs">${mediaList.map((m, idx) => {
+          const activeClass = idx === initialIndex ? ' is-active' : ''
+          const thumbVisual = m.poster
+            ? `<img src="${escapeAttr(m.poster)}" alt="" loading="lazy" decoding="async" />`
+            : isVideoMedia(m)
+              ? `<span class="media-thumb-video" aria-hidden="true">▶</span>`
+              : `<img src="${escapeAttr(m.src)}" alt="" loading="lazy" decoding="async" />`
+          return `
+            <button type="button" class="media-thumb${activeClass}" data-slide-index="${idx}" aria-label="${escapeAttr(t('media.fig', lang))} ${String(idx + 1).padStart(2, '0')}" aria-pressed="${idx === initialIndex ? 'true' : 'false'}">
+              ${thumbVisual}
+            </button>
+          `
+        }).join('')}</div>`
+      : ''
 
-  const totalCount = mediaList.length
-  const initialIndex = Math.max(0, Math.min(totalCount - 1, layoutMeta.initialSlide || 0))
-  const firstMedia = mediaList[initialIndex]
-  const figLabel = `${t('media.fig', lang)} ${String(initialIndex + 1).padStart(2, '0')}${totalCount > 1 ? ` / ${String(totalCount).padStart(2, '0')}` : ''}`
-  const navButtonsHtml = totalCount > 1
-    ? `
-      <button type="button" class="media-nav-btn media-nav-btn--prev" aria-label="${escapeAttr(t('media.prev', lang))}">‹</button>
-      <button type="button" class="media-nav-btn media-nav-btn--next" aria-label="${escapeAttr(t('media.next', lang))}">›</button>
-    `
-    : ''
-  const thumbsHtml = totalCount > 1
-    ? `<div class="media-thumbs">${mediaList.map((m, idx) => {
-        const activeClass = idx === initialIndex ? ' is-active' : ''
-        const thumbVisual = m.poster
-          ? `<img src="${escapeAttr(m.poster)}" alt="" loading="lazy" decoding="async" />`
-          : isVideoMedia(m)
-            ? `<span class="media-thumb-video" aria-hidden="true">▶</span>`
-            : `<img src="${escapeAttr(m.src)}" alt="" loading="lazy" decoding="async" />`
-        return `
-          <button type="button" class="media-thumb${activeClass}" data-slide-index="${idx}" aria-label="${escapeAttr(t('media.fig', lang))} ${String(idx + 1).padStart(2, '0')}" aria-pressed="${idx === initialIndex ? 'true' : 'false'}">
-            ${thumbVisual}
-          </button>
-        `
-      }).join('')}</div>`
-    : ''
-
-  return `
-    <div ${idAttr} class="${classes}">
-      ${numCode ? `<span class="project-watermark" aria-hidden="true">${numCode}</span>` : ''}
-      <div class="project-card-body">
-        <div class="project-card-head">
-          <div class="project-number">${project.projectNumber || ''}</div>
-          <span class="tag">${tags}</span>
-        </div>
-        <div>
-          <h3>${project.title || ''}</h3>
-          ${descriptionHtml}
-          ${metricsHtml}
-          ${highlightsHtml ? `<div class="project-highlights">${highlightsHtml}</div>` : ''}
-        </div>
-        ${linksHtml ? `<div class="card-links">${linksHtml}</div>` : ''}
-      </div>
+    mediaStageHtml = `
       <div class="media-stage${totalCount > 1 ? ' media-stage--multi' : ''}" data-project-key="${projectKey}" data-active-index="${initialIndex}">
         <div class="media-viewport-shell">
           <button type="button" class="media-viewport" aria-label="${escapeAttr(t('media.expand', lang))}">
@@ -247,7 +246,9 @@ function renderProjectCard(project, lang = getCurrentLang(), layoutMeta = {}) {
             <span class="media-reticle reticle-bl" aria-hidden="true"></span>
             <span class="media-reticle reticle-br" aria-hidden="true"></span>
             <div class="media-canvas">
-              ${renderMediaElement(firstMedia, { controls: false, isLightbox: false })}
+              <div class="media-parallax-wrap">
+                ${renderMediaElement(firstMedia, { controls: false, isLightbox: false })}
+              </div>
             </div>
             <div class="media-hud">
               <div class="media-hud-left">
@@ -264,6 +265,34 @@ function renderProjectCard(project, lang = getCurrentLang(), layoutMeta = {}) {
         </div>
         ${thumbsHtml}
       </div>
+    `
+  }
+
+  return `
+    <div ${idAttr} class="${classes}">
+      ${numCode ? `<span class="project-watermark" aria-hidden="true">${numCode}</span>` : ''}
+      <header class="slide-header">
+        <div class="slide-meta-row">
+          <span class="project-number slide-index">${numPrefix}</span>
+          ${tagsChipsHtml ? `<div class="slide-tags">${tagsChipsHtml}</div>` : ''}
+        </div>
+        <h3 class="slide-title">${project.title || ''}</h3>
+      </header>
+
+      <div class="slide-body">
+        <div class="slide-narrative">
+          <div class="slide-copy">${descriptionHtml}</div>
+          ${bottomLeftBlockHtml}
+        </div>
+        ${mediaStageHtml}
+      </div>
+
+      <footer class="slide-footer">
+        <div class="slide-footer-left">
+          ${footerLeftHtml}
+        </div>
+        ${linksHtml ? `<div class="card-links">${linksHtml}</div>` : ''}
+      </footer>
     </div>
   `
 }
@@ -479,7 +508,7 @@ function switchStageSlide(stageEl, nextIndex, lang = getCurrentLang()) {
     const oldVideo = canvas.querySelector('video')
     if (oldVideo) oldVideo.pause()
     canvas.classList.add('is-switching')
-    canvas.innerHTML = renderMediaElement(item, { controls: false, isLightbox: false })
+    canvas.innerHTML = `<div class="media-parallax-wrap">${renderMediaElement(item, { controls: false, isLightbox: false })}</div>`
     attachMediaAssetSafety(canvas)
     requestAnimationFrame(() => {
       requestAnimationFrame(() => canvas.classList.remove('is-switching'))
@@ -549,6 +578,7 @@ function ensureLightbox() {
   const state = {
     overlay,
     dialog: overlay.querySelector('.media-lightbox-dialog'),
+    stageEl: overlay.querySelector('.media-lightbox-stage'),
     numEl: overlay.querySelector('.media-lightbox-num'),
     titleEl: overlay.querySelector('.media-lightbox-title'),
     counterEl: overlay.querySelector('.media-lightbox-counter'),
@@ -572,6 +602,12 @@ function ensureLightbox() {
     const video = state.canvasEl.querySelector('video')
     if (video) video.pause()
     state.canvasEl.innerHTML = ''
+    if (window.gsap) {
+      window.gsap.killTweensOf(state.stageEl)
+      window.gsap.set(state.stageEl, { clearProps: 'transform,borderRadius' })
+    }
+    state.dialog.style.transition = ''
+    state.dialog.style.transform = ''
     overlay.classList.remove('is-open')
     overlay.setAttribute('aria-hidden', 'true')
     document.body.classList.remove('lightbox-open')
@@ -675,7 +711,7 @@ function ensureLightbox() {
   return state
 }
 
-function openMediaLightbox(projectKey, startIndex = 0, lang = getCurrentLang()) {
+function openMediaLightbox(projectKey, startIndex = 0, lang = getCurrentLang(), sourceEl = null) {
   const entry = projectMediaStore.get(projectKey)
   if (!entry || entry.media.length === 0) return
 
@@ -686,9 +722,38 @@ function openMediaLightbox(projectKey, startIndex = 0, lang = getCurrentLang()) 
   lb.isOpen = true
 
   lb.renderSlide(startIndex)
-  lb.overlay.classList.add('is-open')
-  lb.overlay.setAttribute('aria-hidden', 'false')
-  document.body.classList.add('lightbox-open')
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (sourceEl && window.gsap && !prefersReduced) {
+    const srcRect = sourceEl.getBoundingClientRect()
+    lb.dialog.style.transition = 'none'
+    lb.dialog.style.transform = 'none'
+    lb.overlay.classList.add('is-open')
+    lb.overlay.setAttribute('aria-hidden', 'false')
+    document.body.classList.add('lightbox-open')
+
+    const dstRect = lb.stageEl.getBoundingClientRect()
+    if (srcRect.width > 0 && srcRect.height > 0 && dstRect.width > 0 && dstRect.height > 0) {
+      const dx = (srcRect.left + srcRect.width / 2) - (dstRect.left + dstRect.width / 2)
+      const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2)
+      const sx = Math.max(0.25, Math.min(1, srcRect.width / dstRect.width))
+      const sy = Math.max(0.25, Math.min(1, srcRect.height / dstRect.height))
+      window.gsap.fromTo(
+        lb.stageEl,
+        { x: dx, y: dy, scaleX: sx, scaleY: sy, borderRadius: '14px' },
+        { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.44, ease: 'power3.out', clearProps: 'transform,borderRadius' }
+      )
+    }
+  } else {
+    lb.dialog.style.transition = ''
+    lb.dialog.style.transform = ''
+    lb.overlay.classList.add('is-open')
+    lb.overlay.setAttribute('aria-hidden', 'false')
+    document.body.classList.add('lightbox-open')
+  }
+
   if (window.lenis) window.lenis.stop()
   lb.closeBtn.focus({ preventScroll: true })
 }
@@ -707,7 +772,7 @@ function wireProjectMediaInteractions(lang = getCurrentLang()) {
       viewportBtn.addEventListener('click', () => {
         const key = stageEl.dataset.projectKey
         const idx = Number(stageEl.dataset.activeIndex || 0)
-        openMediaLightbox(key, idx, lang)
+        openMediaLightbox(key, idx, lang, viewportBtn)
       })
     }
 
@@ -735,7 +800,95 @@ function wireProjectMediaInteractions(lang = getCurrentLang()) {
     })
   })
 
+  document.querySelectorAll('.slide-inspect-btn').forEach((btn) => {
+    bindCursorHover(btn)
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.project-slide')
+      const stageEl = card ? card.querySelector('.media-stage') : null
+      const viewportBtn = card ? card.querySelector('.media-viewport') : null
+      const key = stageEl ? stageEl.dataset.projectKey : btn.dataset.projectKey
+      const idx = stageEl ? Number(stageEl.dataset.activeIndex || 0) : 0
+      openMediaLightbox(key, idx, lang, viewportBtn || btn)
+    })
+  })
+
   observeMediaVideos()
+}
+
+function initProjectSlideMotion() {
+  projectScrollTriggers.forEach((st) => st.kill())
+  projectScrollTriggers = []
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!window.gsap || !window.ScrollTrigger || prefersReduced) return
+
+  const slides = document.querySelectorAll('.project-slide')
+  if (slides.length === 0) return
+
+  slides.forEach((slide) => {
+    const rect = slide.getBoundingClientRect()
+    const belowFold = rect.top > window.innerHeight * 0.88
+
+    // 1. Subtle Scroll-Linked Card-Stack Depth (never hides opacity)
+    const cardTween = window.gsap.fromTo(
+      slide,
+      { y: belowFold ? 28 : 0, scale: belowFold ? 0.984 : 1 },
+      {
+        y: 0,
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: slide,
+          start: 'top 94%',
+          end: 'top 56%',
+          scrub: 0.55
+        }
+      }
+    )
+    if (cardTween.scrollTrigger) projectScrollTriggers.push(cardTween.scrollTrigger)
+
+    // 2. Optical Mask Reveal on viewport (opacity always remains 1)
+    const viewport = slide.querySelector('.media-viewport')
+    if (viewport && belowFold) {
+      const revealTween = window.gsap.fromTo(
+        viewport,
+        { clipPath: 'inset(0% 0% 14% 0% round 14px)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 14px)',
+          duration: 0.78,
+          ease: 'power3.out',
+          clearProps: 'clipPath',
+          scrollTrigger: {
+            trigger: slide,
+            start: 'top 86%',
+            once: true
+          }
+        }
+      )
+      if (revealTween.scrollTrigger) projectScrollTriggers.push(revealTween.scrollTrigger)
+    }
+
+    // 3. Subtle Scroll-Linked Inner Media Parallax
+    const parallaxWrap = slide.querySelector('.media-parallax-wrap')
+    if (parallaxWrap) {
+      const pxTween = window.gsap.fromTo(
+        parallaxWrap,
+        { yPercent: -1.4 },
+        {
+          yPercent: 1.4,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: slide,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true
+          }
+        }
+      )
+      if (pxTween.scrollTrigger) projectScrollTriggers.push(pxTween.scrollTrigger)
+    }
+  })
 }
 
 // ─── Load projects from local data and inject into category containers ────────
@@ -750,6 +903,13 @@ async function loadProjects(lang = getCurrentLang()) {
     })
 
     projectMediaStore.clear()
+
+    const totalProjects = projects.length
+    const globalIndexMap = new Map()
+    projects.forEach((proj, idx) => {
+      const key = String(proj.id || proj.slug || proj.projectNumber || proj.title || idx)
+      globalIndexMap.set(key, idx)
+    })
 
     const byCategory = { HW: [], FS: [], AI: [] }
     projects.forEach(proj => {
@@ -766,48 +926,26 @@ async function loadProjects(lang = getCurrentLang()) {
       const container = document.getElementById(`projects-${cat}`)
       if (!container) return
 
-      // Pre-compute alternating media side & solo full-span guards to prevent orphan gaps
-      let mediaRank = 0
-      const layoutMetas = catProjects.map((proj) => {
-        const hasMedia = Array.isArray(proj.media) && proj.media.some(m => m && m.src)
-        if (hasMedia) {
-          const reverse = mediaRank % 2 === 1
-          mediaRank += 1
-          return { hasMedia: true, reverse, solo: false }
-        }
-        return { hasMedia: false, reverse: false, solo: false }
-      })
-
-      let runStart = -1
-      for (let i = 0; i <= catProjects.length; i++) {
-        const isTextOnly = i < catProjects.length && !layoutMetas[i].hasMedia
-        if (isTextOnly) {
-          if (runStart === -1) runStart = i
-        } else if (runStart !== -1) {
-          const runLen = i - runStart
-          if (runLen % 2 === 1) {
-            layoutMetas[i - 1].solo = true
-          }
-          runStart = -1
-        }
-      }
-
-      catProjects.forEach((proj, idx) => {
+      const slideMetas = catProjects.map((proj, idx) => {
         const mediaList = Array.isArray(proj.media) ? proj.media.filter(m => m && m.src) : []
-        const key = proj.id || proj.slug || proj.projectNumber || proj.title || `proj-${cat}-${idx}`
+        const key = String(proj.id || proj.slug || proj.projectNumber || proj.title || `proj-${cat}-${idx}`)
         if (mediaList.length > 0) {
-          projectMediaStore.set(String(key), {
-            key: String(key),
+          projectMediaStore.set(key, {
+            key,
             title: proj.title || '',
             projectNumber: proj.projectNumber || '',
             media: mediaList
           })
-          layoutMetas[idx].initialSlide = prevSlideMap.get(String(key)) || 0
+        }
+        return {
+          index: globalIndexMap.get(key) ?? idx,
+          total: totalProjects,
+          initialSlide: prevSlideMap.get(key) || 0
         }
       })
 
       container.innerHTML = catProjects
-        .map((proj, idx) => renderProjectCard(proj, lang, layoutMetas[idx]))
+        .map((proj, idx) => renderProjectCard(proj, lang, slideMetas[idx]))
         .join('')
       injected = true
     })
@@ -815,6 +953,7 @@ async function loadProjects(lang = getCurrentLang()) {
     if (injected) {
       wireProjectMediaInteractions(lang)
       wireUpInteractions()
+      initProjectSlideMotion()
     }
 
     if (lightboxState && lightboxState.isOpen) {

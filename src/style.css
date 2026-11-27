@@ -1180,112 +1180,236 @@ body.page-dark {
 }
 
 .projects-container .projects-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
   width: 100%;
 }
 
-.projects-container .projects-list .bento-item {
-  height: 100%;
-  padding: 2rem;
+.projects-container .projects-list .project-slide {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: auto;
+  padding: 2.25rem 2.5rem 2rem;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(22, 22, 27, 0.96) 0%, rgba(16, 16, 20, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.35s ease;
 }
 
-.projects-container .projects-list .card-links {
-  margin-top: auto;
-  padding-top: 1.5rem;
+.projects-container .projects-list .project-slide:hover {
+  transform: none;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 28px 66px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.project-card--featured {
-  grid-column: 1 / -1;
+.projects-container .projects-list .project-slide.project-card--featured {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-.project-card--solo {
-  grid-column: 1 / -1;
+/* Band 1: Full-width PPT Slide Header */
+.slide-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+  z-index: 1;
 }
 
-.project-card .tag {
-  margin-bottom: 0;
-  align-self: flex-start;
-  max-width: 100%;
-}
-
-.project-card-head {
+.slide-meta-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 1.15rem;
 }
 
-.project-card-head .project-number {
+.slide-index {
   margin-bottom: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-silver);
 }
 
-.project-card-body h3,
-.project-card > div:not(.project-card-head) > h3:first-child {
+.slide-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.slide-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+}
+
+body[data-lang="zh"] .slide-tag,
+body[data-lang="zh"] .slide-deck-mark {
+  letter-spacing: 0.02em;
+}
+
+.slide-title {
+  margin: 0 !important;
+  font-size: clamp(1.35rem, 2.15vw, 1.8rem) !important;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+/* Band 2: Top & Bottom Aligned Two-Column Slide Body */
+.slide-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(340px, 1.16fr);
+  gap: 2.25rem;
+  align-items: stretch;
+  padding: 1.75rem 0;
+  position: relative;
+  z-index: 1;
+}
+
+.project-slide--text-only .slide-body {
+  grid-template-columns: 1fr;
+}
+
+.slide-narrative {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.35rem;
+  min-width: 0;
+}
+
+.slide-copy p {
+  font-size: 0.94rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
+}
+
+.slide-copy p:first-child {
   margin-top: 0;
 }
 
-.projects-container .projects-list .project-card--with-media {
-  grid-column: 1 / -1;
+.slide-specs {
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(320px, 1.18fr);
-  gap: 2.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: auto;
+}
+
+.slide-spec-item {
+  display: flex;
   align-items: center;
-  padding: 2.5rem;
-  height: auto;
+  gap: 0.55rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.35;
 }
 
-.projects-container .projects-list .project-card--with-media.project-card--reverse {
-  grid-template-columns: minmax(320px, 1.18fr) minmax(0, 1.02fr);
+.slide-spec-item::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(242, 242, 245, 0.38);
+  flex-shrink: 0;
 }
 
-.projects-container .projects-list .project-card--with-media.project-card--reverse .media-stage {
-  order: -1;
+.slide-narrative .project-metrics {
+  margin-top: auto;
 }
 
-.projects-container .projects-list .project-card--with-media.project-card--featured {
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+/* Band 3: Full-width PPT Slide Footer Rail */
+.slide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  position: relative;
+  z-index: 1;
+}
+
+.slide-footer-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.slide-deck-mark {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(161, 161, 170, 0.75);
+  font-variant-numeric: tabular-nums;
+}
+
+.slide-footer .project-highlights {
+  margin-top: 0;
+}
+
+.slide-footer .card-links {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  margin-left: auto;
+}
+
+.card-link--ghost {
+  background: transparent;
+  font-family: inherit;
+  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
 }
 
 .project-watermark {
   position: absolute;
-  top: 0.85rem;
-  right: 1.75rem;
-  font-size: clamp(4.25rem, 7.5vw, 6.75rem);
+  top: 0.65rem;
+  right: 2.25rem;
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
   font-weight: 800;
   line-height: 0.85;
   letter-spacing: -0.06em;
-  color: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.025);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   user-select: none;
   z-index: 0 !important;
 }
 
-.project-card--reverse .project-watermark {
-  left: 1.75rem;
-  right: auto;
-}
-
-.project-card-body {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  position: relative;
-  z-index: 1;
-}
-
 .media-stage {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
   position: relative;
   z-index: 1;
   width: 100%;
+  height: 100%;
 }
 
 .media-viewport-shell {
@@ -1341,6 +1465,13 @@ body.page-dark {
   position: relative;
   overflow: hidden;
   background: #08080a;
+}
+
+.media-parallax-wrap {
+  width: 100%;
+  height: 100%;
+  transform: scale(1.04);
+  will-change: transform;
 }
 
 .media-asset {
@@ -1993,18 +2124,12 @@ body.lightbox-open .cursor-outline {
     box-shadow: 0 0 15px var(--accent-glow);
   }
   .skills-grid { grid-template-columns: 1fr; }
-  .projects-container .projects-list,
   .about-grid-2 {
     grid-template-columns: 1fr;
   }
-  .projects-container .projects-list .project-card--with-media,
-  .projects-container .projects-list .project-card--with-media.project-card--reverse {
+  .slide-body {
     grid-template-columns: 1fr;
-    gap: 1.75rem;
-    padding: 2rem;
-  }
-  .projects-container .projects-list .project-card--with-media.project-card--reverse .media-stage {
-    order: 0;
+    gap: 1.5rem;
   }
 }
 
@@ -2067,11 +2192,13 @@ body.lightbox-open .cursor-outline {
   .projects-grid,
   .grid-2-col,
   .grid-3-col,
-  .projects-container .projects-list,
   .about-grid-2,
   .project-metrics {
     grid-template-columns: 1fr !important;
     gap: 1.25rem;
+  }
+  .projects-container .projects-list {
+    gap: 1.5rem;
   }
   /* Subpages Mobile Adaptation (about.html & projects.html) */
   .projects-container {
@@ -2115,9 +2242,29 @@ body.lightbox-open .cursor-outline {
   .bento-item {
     padding: 1.35rem !important;
   }
-  .projects-container .projects-list .project-card--with-media,
-  .projects-container .projects-list .project-card--with-media.project-card--reverse {
+  .projects-container .projects-list .project-slide {
+    padding: 1.35rem !important;
+  }
+  .slide-header {
+    padding-bottom: 1.15rem;
+  }
+  .slide-body {
+    padding: 1.25rem 0;
     gap: 1.25rem;
+  }
+  .slide-specs {
+    grid-template-columns: 1fr;
+  }
+  .slide-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 1rem;
+  }
+  .slide-footer .card-links {
+    margin-left: 0;
+  }
+  .media-parallax-wrap {
+    transform: none;
   }
   .project-watermark {
     display: none;

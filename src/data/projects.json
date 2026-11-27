@@ -166,6 +166,15 @@
       "WebViewFactory Reflection Hook",
       "Grand NeoBay Mini Program PoC",
       "Flask + Blender 3D Density PoC"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "ui",
+        "src": "/projects/raojee.svg",
+        "alt": "Shanghai Raojee Hikvision Android HEOP POS terminal and Grand NeoBay 3D crowd-density PoC",
+        "caption": "Hikvision Android HEOP POS deployment (.jks/HikSDK/hookWebView) & Flask + Blender 3D crowd-density PoC."
+      }
     ]
   },
   {
@@ -187,6 +196,15 @@
       "SQLite-Synced Strategic OS",
       "10-Guide NTU EEE Handbook",
       "Research-Lab Alignment"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "schematic",
+        "src": "/projects/my-life-os.svg",
+        "alt": "My_Life_OS obsidian knowledge graph and NTU EEE onboarding handbook map",
+        "caption": "SQLite-synced strategic OS linking Atom Workbench metrics with the 10-guide NTU EEE & lab handbook."
+      }
     ]
   },
   {
@@ -244,6 +262,15 @@
       "faster-whisper Voice Bridge",
       "35–50MB Dual-Tier LZMA2 Build"
     ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "ui",
+        "src": "/projects/deskpet.svg",
+        "alt": "DeskPet Win32 window-climbing companion, Flood-Fill sprite pipeline, and faster-whisper voice bridge",
+        "caption": "Win32 window-climbing PetStateMachine, Flood-Fill sprite pipeline & faster-whisper voice-to-JSON bridge."
+      }
+    ],
     "githubLink": "https://github.com/xuehao014321/DeskPet"
   },
   {
@@ -267,6 +294,15 @@
       "MCP Standard Server",
       "Multi-Agent Debate & Patrol",
       "Autonomous Software Factory"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "schematic",
+        "src": "/projects/learning-agent.svg",
+        "alt": "Learning-Agent custom StateGraph DAG, checkpoint time-travel timeline, and autonomous software factory",
+        "caption": "Custom StateGraph DAG with checkpoint time-travel, HITL gates, MCP server & autonomous software factory."
+      }
     ]
   }
 ]

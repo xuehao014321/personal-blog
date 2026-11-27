@@ -166,6 +166,15 @@
       "WebViewFactory 反射 Hook",
       "大零号湾微信小程序 PoC",
       "Flask + Blender 3D 人流密度原型"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "ui",
+        "src": "/projects/raojee.svg",
+        "alt": "上海绕迹海康安卓 HEOP 终端部署与大零号湾 3D 人流热力 PoC 示意图",
+        "caption": "海康安卓 HEOP 签名/反射接入与大零号湾小程序、Flask + Blender 三维人流密度原型。"
+      }
     ]
   },
   {
@@ -187,6 +196,15 @@
       "SQLite 自动同步战略知识库",
       "10 篇 NTU EEE 入学与科研手册",
       "目标实验室方向对齐"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "schematic",
+        "src": "/projects/my-life-os.svg",
+        "alt": "My_Life_OS 知识图谱与 NTU EEE 硕士入学攻略架构图",
+        "caption": "Atom SQLite 指标同步中枢与 10 篇 NTU EEE（CE254）入学及 MARS/PINE/SAIL 实验室攻略。"
+      }
     ]
   },
   {
@@ -244,6 +262,15 @@
       "faster-whisper 语音桥接",
       "35–50MB 双档 LZMA2 打包"
     ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "ui",
+        "src": "/projects/deskpet.svg",
+        "alt": "DeskPet Win32 窗口吸附状态机、泛洪精灵流水线与语音桥接架构图",
+        "caption": "Win32 窗口吸附爬行状态机、泛洪基线精灵 SOP 与 faster-whisper 语音转 JSON 桥接。"
+      }
+    ],
     "githubLink": "https://github.com/xuehao014321/DeskPet"
   },
   {
@@ -267,6 +294,15 @@
       "MCP 标准工具服务端",
       "多智能体辩论与代码巡检",
       "全自动软件工厂流水线"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "schematic",
+        "src": "/projects/learning-agent.svg",
+        "alt": "Learning-Agent 自研 StateGraph 检查点时间回溯与软件工厂架构图",
+        "caption": "自研 StateGraph 检查点时间回溯、HITL 闸门、MCP 服务端与全自动软件工厂流水线。"
+      }
     ]
   }
 ]
