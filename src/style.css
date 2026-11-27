@@ -1270,13 +1270,13 @@ body[data-lang="zh"] .slide-deck-mark {
   color: var(--text-primary);
 }
 
-/* Band 2: Top & Bottom Aligned Two-Column Slide Body */
+/* Band 2: Balanced Two-Column Slide Body */
 .slide-body {
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(340px, 1.16fr);
+  grid-template-columns: minmax(0, 0.94fr) minmax(340px, 1.14fr);
   gap: 2.25rem;
   align-items: stretch;
-  padding: 1.75rem 0;
+  padding: 1.65rem 0;
   position: relative;
   z-index: 1;
 }
@@ -1288,53 +1288,119 @@ body[data-lang="zh"] .slide-deck-mark {
 .slide-narrative {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1.35rem;
+  justify-content: center;
+  gap: 1rem;
   min-width: 0;
+  padding-right: 2rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.slide-copy p {
-  font-size: 0.94rem;
+.project-slide--text-only .slide-narrative {
+  padding-right: 0;
+  border-right: none;
+}
+
+.slide-copy .slide-lead {
+  margin-top: 0;
+  font-size: 0.98rem;
+  font-weight: 400;
+  line-height: 1.72;
+  color: #D8D8E0;
+}
+
+.slide-copy .slide-detail {
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 300;
   line-height: 1.68;
   color: var(--text-secondary);
 }
 
-.slide-copy p:first-child {
-  margin-top: 0;
+/* Band 2.5: Full-Width Cross-Column Key Advantages & Engineering Proof */
+.slide-proof-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.35rem 0 1.45rem;
+  border-top: 1px solid var(--border-subtle);
+  position: relative;
+  z-index: 1;
 }
 
-.slide-specs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
-  margin-top: auto;
-}
-
-.slide-spec-item {
+.slide-proof-header {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.72rem 0.9rem;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.028);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--text-primary);
-  line-height: 1.35;
+  gap: 0.5rem;
 }
 
-.slide-spec-item::before {
-  content: '';
-  width: 3px;
-  height: 14px;
-  border-radius: 999px;
-  background: rgba(242, 242, 245, 0.38);
+.slide-proof-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-silver);
+  box-shadow: 0 0 8px rgba(209, 209, 214, 0.45);
   flex-shrink: 0;
 }
 
-.slide-narrative .project-metrics {
-  margin-top: auto;
+.slide-proof-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+body[data-lang="zh"] .slide-proof-eyebrow {
+  letter-spacing: 0.04em;
+}
+
+.slide-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--proof-cols, 4), minmax(0, 1fr));
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.proof-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.05rem 1.15rem;
+  background: #101014;
+  transition: background-color 0.25s ease;
+}
+
+.proof-tile:hover {
+  background: #16161c;
+}
+
+.proof-value {
+  font-size: clamp(1.05rem, 1.45vw, 1.28rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.proof-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--accent-silver);
+  line-height: 1.35;
+}
+
+.proof-detail {
+  font-size: 0.76rem;
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-top: 0.1rem;
 }
 
 /* Band 3: Full-width PPT Slide Footer Rail */
@@ -1404,7 +1470,7 @@ body[data-lang="zh"] .slide-deck-mark {
 .media-stage {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.75rem;
   position: relative;
   z-index: 1;
@@ -2131,6 +2197,13 @@ body.lightbox-open .cursor-outline {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
+  .slide-narrative {
+    padding-right: 0;
+    border-right: none;
+  }
+  .slide-proof-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
@@ -2252,8 +2325,11 @@ body.lightbox-open .cursor-outline {
     padding: 1.25rem 0;
     gap: 1.25rem;
   }
-  .slide-specs {
-    grid-template-columns: 1fr;
+  .slide-proof-strip {
+    padding: 1.1rem 0 1.2rem;
+  }
+  .proof-tile {
+    padding: 0.9rem 1rem;
   }
   .slide-footer {
     flex-direction: column;
@@ -2320,6 +2396,9 @@ body.lightbox-open .cursor-outline {
   }
   .text-card .desc {
     font-size: 0.95rem;
+  }
+  .slide-proof-grid {
+    grid-template-columns: 1fr;
   }
 }
 

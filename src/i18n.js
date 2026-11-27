@@ -85,7 +85,8 @@ export const UI_COPY = {
     'media.next': 'Next visual',
     'media.close': 'Close preview',
     'media.hint': 'Click frame to expand · ← → navigate · Esc close',
-    'media.inspectBtn': 'Inspect Visual ⤢'
+    'media.inspectBtn': 'Inspect Visual ⤢',
+    'media.proofHeading': 'Key Advantages & Engineering Proof'
   },
   zh: {
     'meta.title.home': '薛皓 Xue Hao | 嵌入式系统、协议工程与 Agentic AI',
@@ -171,7 +172,8 @@ export const UI_COPY = {
     'media.next': '下一张',
     'media.close': '关闭预览',
     'media.hint': '点击画面放大 · ← → 切换 · Esc 关闭',
-    'media.inspectBtn': '放大查看图解 ⤢'
+    'media.inspectBtn': '放大查看图解 ⤢',
+    'media.proofHeading': '核心亮点与工程优势'
   }
 }
 

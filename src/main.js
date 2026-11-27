@@ -158,28 +158,36 @@ function renderProjectCard(project, lang = getCurrentLang(), layoutMeta = {}) {
     .join('')
 
   const descriptionHtml = (project.description || [])
-    .map((p, i) => `<p ${i > 0 ? 'style="margin-top: 0.75rem;"' : ''}>${p}</p>`)
+    .map((p, i) => `<p class="${i === 0 ? 'slide-lead' : 'slide-detail'}">${p}</p>`)
     .join('')
 
-  const hasMetrics = Array.isArray(project.metrics) && project.metrics.length > 0
-  const highlightsList = Array.isArray(project.highlights) ? project.highlights.filter(Boolean) : []
+  const rawProofs = Array.isArray(project.proofs) && project.proofs.length > 0
+    ? project.proofs
+    : (Array.isArray(project.metrics) && project.metrics.length > 0
+        ? project.metrics.map(m => ({ value: m.value, label: m.label, detail: '' }))
+        : (Array.isArray(project.highlights) ? project.highlights.map(h => ({ value: h, label: '', detail: '' })) : []))
 
-  const metricsHtml = hasMetrics
-    ? `<div class="project-metrics">${project.metrics.map(m => `
-        <div class="project-metric">
-          <span class="metric-value">${m.value}</span>
-          <span class="metric-label">${m.label}</span>
+  const proofItems = rawProofs.filter(p => p && (p.value || p.label || p.detail))
+  const proofCols = Math.min(4, Math.max(2, proofItems.length || 2))
+  const proofStripHtml = proofItems.length > 0
+    ? `
+      <section class="slide-proof-strip" aria-label="${escapeAttr(t('media.proofHeading', lang))}">
+        <div class="slide-proof-header">
+          <span class="slide-proof-dot" aria-hidden="true"></span>
+          <span class="slide-proof-eyebrow">${t('media.proofHeading', lang)}</span>
         </div>
-      `).join('')}</div>`
+        <div class="slide-proof-grid" style="--proof-cols: ${proofCols};">
+          ${proofItems.map(p => `
+            <div class="proof-tile">
+              <div class="proof-value">${p.value || ''}</div>
+              ${p.label ? `<div class="proof-label">${p.label}</div>` : ''}
+              ${p.detail ? `<div class="proof-detail">${p.detail}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `
     : ''
-
-  const specsHtml = (!hasMetrics && highlightsList.length > 0)
-    ? `<div class="slide-specs">${highlightsList.slice(0, 4).map(h => `<div class="slide-spec-item">${h}</div>`).join('')}</div>`
-    : ''
-
-  const highlightsHtml = highlightsList
-    .map(h => `<span class="highlight">${h}</span>`)
-    .join('')
 
   let linksHtml = ''
   if (project.githubLink) {
@@ -195,10 +203,7 @@ function renderProjectCard(project, lang = getCurrentLang(), layoutMeta = {}) {
     linksHtml += `<button type="button" class="card-link card-link--ghost slide-inspect-btn" data-project-key="${projectKey}">${t('media.inspectBtn', lang)}</button>\n`
   }
 
-  const bottomLeftBlockHtml = metricsHtml || specsHtml
-  const footerLeftHtml = (hasMetrics && highlightsHtml)
-    ? `<div class="project-highlights">${highlightsHtml}</div>`
-    : `<span class="slide-deck-mark">${numCode} · ${catLabel}</span>`
+  const footerLeftHtml = `<span class="slide-deck-mark">${numCode} · ${catLabel}</span>`
 
   const idAttr = project.id ? `id="${escapeAttr(project.id)}"` : ''
   const classes = [
@@ -282,10 +287,11 @@ function renderProjectCard(project, lang = getCurrentLang(), layoutMeta = {}) {
       <div class="slide-body">
         <div class="slide-narrative">
           <div class="slide-copy">${descriptionHtml}</div>
-          ${bottomLeftBlockHtml}
         </div>
         ${mediaStageHtml}
       </div>
+
+      ${proofStripHtml}
 
       <footer class="slide-footer">
         <div class="slide-footer-left">

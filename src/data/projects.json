@@ -36,6 +36,28 @@
       "500 Heavy Drops · Zero Brownouts",
       "Kimi K2.6 Selective Fallback"
     ],
+    "proofs": [
+      {
+        "value": "89.5%",
+        "label": "Accuracy (n=200)",
+        "detail": "Up from 74.5% vision-only"
+      },
+      {
+        "value": "670 ms",
+        "label": "Avg Edge Latency",
+        "detail": "Local Pi 5 MobileNetV2"
+      },
+      {
+        "value": "500 Drops",
+        "label": "Zero Brownouts",
+        "detail": "24V / 5V / 3.3V isolated rails"
+      },
+      {
+        "value": ">75% ↓",
+        "label": "Servo Heat Drop",
+        "detail": "0.35s PWM cutoff + SIGINT guard"
+      }
+    ],
     "media": [
       {
         "type": "image",
@@ -67,6 +89,28 @@
       "UDP Drop Rate 84% → 0%",
       "LiDAR Endianness Lab",
       "I2C & Hash Visualizers"
+    ],
+    "proofs": [
+      {
+        "value": "84% → 0%",
+        "label": "UDP Packet Drop",
+        "detail": "SO_RCVBUF + async consumer"
+      },
+      {
+        "value": "0xAA 0x55",
+        "label": "Sliding-Window Parser",
+        "detail": "C++ sticky/fragmented resync"
+      },
+      {
+        "value": "LE / BE",
+        "label": "LiDAR Endianness",
+        "detail": "Byte-level checksum unpacking"
+      },
+      {
+        "value": "I2C + Hash",
+        "label": "Visual Sandboxes",
+        "detail": "Interactive bus & table diagnostics"
+      }
     ],
     "media": [
       {
@@ -100,6 +144,28 @@
       "Anti-Hallucination Bill Parser",
       "IMAP Encrypted-ZIP Unlock"
     ],
+    "proofs": [
+      {
+        "value": "124 / 124",
+        "label": "Assertions Passing",
+        "detail": "17 offline test suites"
+      },
+      {
+        "value": "9 Tables",
+        "label": "Multi-Tenant SQLite",
+        "detail": "AsyncLocalStorage DB Proxy"
+      },
+      {
+        "value": "Rule + VLM",
+        "label": "Anti-Hallucination",
+        "detail": "Verbatim source verification"
+      },
+      {
+        "value": "IMAP + PWA",
+        "label": "End-to-End Stack",
+        "detail": "ZIP unlock, .ics & PM2 VPS"
+      }
+    ],
     "media": [
       {
         "type": "image",
@@ -132,6 +198,28 @@
       "GSAP ScrollTrigger & 3D OptionWheel",
       "OGL WebGL Metaballs",
       "Zero-Backend Static JSON Layer"
+    ],
+    "proofs": [
+      {
+        "value": "57.8 MB",
+        "label": "Chunked GLB Loader",
+        "detail": "4-part Three.js streaming"
+      },
+      {
+        "value": "0 Backend",
+        "label": "Static Edge Deploy",
+        "detail": "Local JSON + SQLite sync"
+      },
+      {
+        "value": "EN / 中文",
+        "label": "Instant Bilingual",
+        "detail": "URL ?lang= & scroll preserved"
+      },
+      {
+        "value": "GSAP + OGL",
+        "label": "Fluid Motion Stack",
+        "detail": "Lenis, 3D Wheel & ScrollSpy"
+      }
     ],
     "media": [
       {
@@ -167,6 +255,28 @@
       "Grand NeoBay Mini Program PoC",
       "Flask + Blender 3D Density PoC"
     ],
+    "proofs": [
+      {
+        "value": "4 Months",
+        "label": "Field Internship",
+        "detail": "2025.10 – 2026.01 in Shanghai"
+      },
+      {
+        "value": ".jks + Hook",
+        "label": "Hikvision HEOP",
+        "detail": "WebViewFactory reflection bypass"
+      },
+      {
+        "value": "Qibao",
+        "label": "Merchant Rollout",
+        "detail": "adb debug, manual & on-site training"
+      },
+      {
+        "value": "3D + Mini",
+        "label": "Rapid Pre-Sales PoC",
+        "detail": "WeChat + Flask/Blender 3D density"
+      }
+    ],
     "media": [
       {
         "type": "image",
@@ -196,6 +306,23 @@
       "SQLite-Synced Strategic OS",
       "10-Guide NTU EEE Handbook",
       "Research-Lab Alignment"
+    ],
+    "proofs": [
+      {
+        "value": "SQLite Sync",
+        "label": "Live Metric Bridge",
+        "detail": "sync_from_atom.js telemetry"
+      },
+      {
+        "value": "10 Guides",
+        "label": "NTU EEE Handbook",
+        "detail": "CE254 onboarding & coursework"
+      },
+      {
+        "value": "3 Labs",
+        "label": "Research Alignment",
+        "detail": "MARS · PINE · SAIL targeting"
+      }
     ],
     "media": [
       {
@@ -228,6 +355,28 @@
       "Per-Faculty Isolated Sessions",
       "DPAPI Encrypted Keys",
       "PyInstaller + Inno Setup v2.0.0"
+    ],
+    "proofs": [
+      {
+        "value": "4-Tier LLM",
+        "label": "Fallback Chain",
+        "detail": "GitHub → Groq → Gemini → Kimi"
+      },
+      {
+        "value": "Isolated",
+        "label": "Playwright Patrols",
+        "detail": "Per-faculty cookies & DOM diff"
+      },
+      {
+        "value": "DPAPI",
+        "label": "OS Key Security",
+        "detail": "Windows encrypted local vault"
+      },
+      {
+        "value": "v2.0.0",
+        "label": "Desktop Installer",
+        "detail": "PyQt6, .md/.ics & Inno Setup"
+      }
     ],
     "media": [
       {
@@ -262,6 +411,28 @@
       "faster-whisper Voice Bridge",
       "35–50MB Dual-Tier LZMA2 Build"
     ],
+    "proofs": [
+      {
+        "value": "Win32 FSM",
+        "label": "Window Climbing",
+        "detail": "Borderless PyQt5 state machine"
+      },
+      {
+        "value": "Flood-Fill",
+        "label": "Sprite Pipeline",
+        "detail": "Baseline-locked green-screen SOP"
+      },
+      {
+        "value": "Whisper",
+        "label": "Voice → JSON",
+        "detail": "faster-whisper to Atom Workbench"
+      },
+      {
+        "value": "35–50 MB",
+        "label": "Dual-Tier Build",
+        "detail": "PyInstaller + UPX + LZMA2"
+      }
+    ],
     "media": [
       {
         "type": "image",
@@ -294,6 +465,28 @@
       "MCP Standard Server",
       "Multi-Agent Debate & Patrol",
       "Autonomous Software Factory"
+    ],
+    "proofs": [
+      {
+        "value": "14 Days",
+        "label": "Zero-Framework Lab",
+        "detail": "Pure Python 3.12 from scratch"
+      },
+      {
+        "value": "Time-Travel",
+        "label": "Custom StateGraph",
+        "detail": "Checkpoint fork & state replay"
+      },
+      {
+        "value": "MCP + HITL",
+        "label": "Protocol & Safety",
+        "detail": "Standard tool server & gates"
+      },
+      {
+        "value": "Multi-Agent",
+        "label": "Software Factory",
+        "detail": "Debate, patrol & prompt eval"
+      }
     ],
     "media": [
       {

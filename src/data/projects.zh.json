@@ -36,6 +36,28 @@
       "500 次重物投递 · 零欠压重启",
       "Kimi K2.6 按需云端兜底"
     ],
+    "proofs": [
+      {
+        "value": "89.5%",
+        "label": "实测准确率 (n=200)",
+        "detail": "较纯视觉 74.5% 提升 +15%"
+      },
+      {
+        "value": "670 ms",
+        "label": "平均边缘延迟",
+        "detail": "树莓派 5 本地推理响应"
+      },
+      {
+        "value": "500 次投递",
+        "label": "零欠压重启",
+        "detail": "24V / 5V / 3.3V 三域隔离供电"
+      },
+      {
+        "value": ">75% ↓",
+        "label": "舵机发热降幅",
+        "detail": "0.35s PWM 切断与防 I2C 锁死"
+      }
+    ],
     "media": [
       {
         "type": "image",
@@ -67,6 +89,28 @@
       "UDP 丢包率 84% → 0%",
       "LiDAR 大小端帧解析实验",
       "I2C 与哈希表交互可视化"
+    ],
+    "proofs": [
+      {
+        "value": "84% → 0%",
+        "label": "UDP 丢包率归零",
+        "detail": "SO_RCVBUF 调优与多线程解耦"
+      },
+      {
+        "value": "0xAA 0x55",
+        "label": "滑动窗口帧解析",
+        "detail": "C++ 应对粘包 / 半包 / 错帧"
+      },
+      {
+        "value": "LE / BE",
+        "label": "激光雷达大小端",
+        "detail": "字节级原始报文校验解析"
+      },
+      {
+        "value": "I2C + 哈希",
+        "label": "交互式诊断页",
+        "detail": "总线时序与底层排障可视化"
+      }
     ],
     "media": [
       {
@@ -100,6 +144,28 @@
       "防幻觉原文核对账单解析",
       "IMAP 加密 ZIP 自动解压"
     ],
+    "proofs": [
+      {
+        "value": "124 / 124",
+        "label": "自动化断言全通过",
+        "detail": "17 组全链路测试套件验证"
+      },
+      {
+        "value": "9 张核心表",
+        "label": "物理多租户隔离",
+        "detail": "AsyncLocalStorage 透明代理"
+      },
+      {
+        "value": "规则 + 视觉",
+        "label": "防幻觉账单解析",
+        "detail": "DeepSeek 原文逐字核对入库"
+      },
+      {
+        "value": "IMAP + PWA",
+        "label": "全端闭环部署",
+        "detail": "加密账单解压 · iOS 快捷指令 · VPS"
+      }
+    ],
     "media": [
       {
         "type": "image",
@@ -132,6 +198,28 @@
       "GSAP ScrollTrigger 与 3D 滚轮时间轴",
       "OGL WebGL 液态元球",
       "零后端静态 JSON 双语架构"
+    ],
+    "proofs": [
+      {
+        "value": "57.8 MB",
+        "label": "分片 3D 模型加载",
+        "detail": "Three.js 四分片流式加载"
+      },
+      {
+        "value": "零后端",
+        "label": "边缘静态直出",
+        "detail": "本地 JSON + SQLite 导出同步"
+      },
+      {
+        "value": "EN / 中文",
+        "label": "无刷新中英双语",
+        "detail": "支持直链分享与滚动状态保持"
+      },
+      {
+        "value": "GSAP + OGL",
+        "label": "全栈交互动效",
+        "detail": "平滑滚动 · 3D 滚轮 · 侧边轨对齐"
+      }
     ],
     "media": [
       {
@@ -167,6 +255,28 @@
       "大零号湾微信小程序 PoC",
       "Flask + Blender 3D 人流密度原型"
     ],
+    "proofs": [
+      {
+        "value": "4 个月",
+        "label": "上海商用交付实习",
+        "detail": "2025.10 – 2026.01 现场实战"
+      },
+      {
+        "value": ".jks + Hook",
+        "label": "海康 HEOP 突破",
+        "detail": "证书签名 · HikSDK · 反射 Hook"
+      },
+      {
+        "value": "七宝古镇",
+        "label": "商户现场上线培训",
+        "detail": "adb 实机联调与交付手册编写"
+      },
+      {
+        "value": "3D + 小程序",
+        "label": "售前快速原型",
+        "detail": "大零号湾小程序与三维人流热力"
+      }
+    ],
     "media": [
       {
         "type": "image",
@@ -196,6 +306,23 @@
       "SQLite 自动同步战略知识库",
       "10 篇 NTU EEE 入学与科研手册",
       "目标实验室方向对齐"
+    ],
+    "proofs": [
+      {
+        "value": "SQLite 同步",
+        "label": "实时指标联动",
+        "detail": "sync_from_atom.js 自动拉取"
+      },
+      {
+        "value": "10 篇攻略",
+        "label": "NTU EEE 入学手册",
+        "detail": "CE254 注册、选课与时间线规划"
+      },
+      {
+        "value": "3 大实验室",
+        "label": "科研方向对齐",
+        "detail": "锁定 MARS · PINE · SAIL 组"
+      }
     ],
     "media": [
       {
@@ -228,6 +355,28 @@
       "多学院独立隔离会话",
       "Windows DPAPI 密钥加密",
       "PyInstaller + Inno Setup v2.0.0"
+    ],
+    "proofs": [
+      {
+        "value": "四级 LLM",
+        "label": "高可用自动降级链",
+        "detail": "GitHub → Groq → Gemini → Kimi"
+      },
+      {
+        "value": "多院隔离",
+        "label": "Playwright 自动巡检",
+        "detail": "DOM 差分比对与断点流式下载"
+      },
+      {
+        "value": "DPAPI",
+        "label": "系统级密钥加密",
+        "detail": "Windows 本地加密保险箱零明文"
+      },
+      {
+        "value": "v2.0.0",
+        "label": "桌面安装包交付",
+        "detail": "PyQt6 托盘 + .md/.ics + 微信推送"
+      }
     ],
     "media": [
       {
@@ -262,6 +411,28 @@
       "faster-whisper 语音桥接",
       "35–50MB 双档 LZMA2 打包"
     ],
+    "proofs": [
+      {
+        "value": "Win32 状态机",
+        "label": "窗口吸附与爬行",
+        "detail": "PyQt5 无边框伴侣与单实例锁"
+      },
+      {
+        "value": "泛洪抠图",
+        "label": "精灵图自动化 SOP",
+        "detail": "基线锁定去绿幕循环动画流水线"
+      },
+      {
+        "value": "Whisper",
+        "label": "语音转结构化记账",
+        "detail": "faster-whisper 直连 Atom 工作台"
+      },
+      {
+        "value": "35–50 MB",
+        "label": "轻量双档安装包",
+        "detail": "PyInstaller + UPX + LZMA2 压缩"
+      }
+    ],
     "media": [
       {
         "type": "image",
@@ -294,6 +465,28 @@
       "MCP 标准工具服务端",
       "多智能体辩论与代码巡检",
       "全自动软件工厂流水线"
+    ],
+    "proofs": [
+      {
+        "value": "14 天手写",
+        "label": "无黑盒底层实验",
+        "detail": "纯 Python 3.12 吃透核心范式"
+      },
+      {
+        "value": "时间回溯",
+        "label": "自研 StateGraph",
+        "detail": "检查点快照分叉与状态重放"
+      },
+      {
+        "value": "MCP + HITL",
+        "label": "协议与审批闸门",
+        "detail": "标准 MCP 服务端与人工介入"
+      },
+      {
+        "value": "多智能体",
+        "label": "自主软件工厂",
+        "detail": "辩论评审 · 代码巡检 · 自进化"
+      }
     ],
     "media": [
       {
