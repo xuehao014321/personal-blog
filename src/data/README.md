@@ -34,6 +34,40 @@ git push
 
 ---
 
+## 为项目添加实物图片 / GIF / 短视频 (`media`)
+
+`projects.json` / `projects.zh.json` 的每个项目均支持可选的 `media` 数组：
+- **有 `media` 字段**：自动以「左文右图 / 右文左图」交错分栏展示，支持角标瞄准框、图注、点击全屏灯箱；放 **2 项以上** 时自动激活堆叠底板、左右切换箭头与底部缩略胶片条。
+- **无 `media` 字段**：自动排版为双列纯文字 Bento 卡片（同一排出现奇数张纯文字卡时末尾自动通栏，不留空白）。
+
+1. 将实物照片（`.jpg` / `.png` / `.webp`）、循环动图（`.gif`）或静音短视频（推荐 `.mp4` / `.webm`）放入 `blog/public/media/` 目录（也可以复用 `blog/public/projects/*.svg` 架构图）。
+2. 在对应项目对象中添加或追加 `media` 列表（`projects.json` 写英文 `alt`/`caption`，`projects.zh.json` 写中文 `alt`/`caption`）：
+
+```json
+"media": [
+  {
+    "type": "image",
+    "badge": "photo",
+    "src": "/media/ecosortnet-rig.jpg",
+    "alt": "EcoSortNet hardware prototype wiring",
+    "caption": "树莓派 5 与多传感器隔离底板实拍"
+  },
+  {
+    "type": "video",
+    "badge": "video",
+    "src": "/media/ecosortnet-demo.mp4",
+    "poster": "/media/ecosortnet-rig.jpg",
+    "alt": "EcoSortNet live sorting loop",
+    "caption": "物理投递 → 边缘推理 → 舵机分拣 4 秒演示（静音循环）"
+  }
+]
+```
+
+> `badge` 可选值：`schematic`（架构图解）、`photo`（实物拍摄）、`gif`（动图演示）、`video`（视频演示）、`ui`（界面预览）。
+> 建议优先将较长的屏幕录制通过 `ffmpeg` 转为轻量 `.mp4`（`"type": "video"`），比直接放十几 MB 的大 GIF 加载快很多且支持视口外自动暂停播放。
+
+---
+
 ## 方式二：使用本地 SQLite 管理后再导出 JSON（可选）
 
 需要 **Node.js >= 22.5**（内置 `node:sqlite`，无需额外 `npm install`）。

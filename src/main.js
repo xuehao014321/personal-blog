@@ -74,10 +74,73 @@ function renderPostCard(post, lang = getCurrentLang()) {
   `
 }
 
+const projectMediaStore = new Map()
+let mediaVideoObserver = null
+let lightboxState = null
+
+function escapeAttr(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+function isVideoMedia(item) {
+  if (!item || !item.src) return false
+  if (item.type === 'video') return true
+  return /\.(mp4|webm|ogg)(\?.*)?$/i.test(item.src)
+}
+
+function getMediaBadgeLabel(item, lang = getCurrentLang()) {
+  if (isVideoMedia(item) || item?.badge === 'video') return t('media.video', lang)
+  if (item?.badge === 'gif' || /\.gif(\?.*)?$/i.test(item?.src || '')) return t('media.gif', lang)
+  if (item?.badge === 'photo') return t('media.photo', lang)
+  if (item?.badge === 'ui') return t('media.ui', lang)
+  return t('media.schematic', lang)
+}
+
+function renderMediaElement(item, { controls = false, isLightbox = false } = {}) {
+  const safeSrc = escapeAttr(item.src)
+  if (isVideoMedia(item)) {
+    const posterAttr = item.poster ? `poster="${escapeAttr(item.poster)}"` : ''
+    const controlsAttr = controls ? 'controls' : ''
+    return `<video class="media-asset" src="${safeSrc}" ${posterAttr} autoplay loop muted playsinline preload="metadata" ${controlsAttr}></video>`
+  }
+  const safeAlt = escapeAttr(item.alt || item.caption || '')
+  const loading = isLightbox ? 'eager' : 'lazy'
+  return `<img class="media-asset" src="${safeSrc}" alt="${safeAlt}" loading="${loading}" decoding="async" />`
+}
+
+function attachMediaAssetSafety(root) {
+  if (!root) return
+  root.querySelectorAll('img.media-asset').forEach((img) => {
+    img.addEventListener('error', () => {
+      img.classList.add('is-broken')
+    }, { once: true })
+  })
+}
+
+function bindCursorHover(el) {
+  if (!el || el.dataset.cursorBound) return
+  el.dataset.cursorBound = 'true'
+  el.addEventListener('mouseenter', () => {
+    document.body.setAttribute('data-hover', 'true')
+  })
+  el.addEventListener('mouseleave', () => {
+    document.body.setAttribute('data-hover', 'false')
+  })
+}
+
 // ─── Render project card HTML ─────────────────────────────────────────────────
-function renderProjectCard(project, lang = getCurrentLang()) {
+function renderProjectCard(project, lang = getCurrentLang(), layoutMeta = {}) {
   const tags = (project.tags || []).join(' · ')
-  
+  const mediaList = Array.isArray(project.media) ? project.media.filter(m => m && m.src) : []
+  const hasMedia = mediaList.length > 0
+  const numMatch = String(project.projectNumber || '').match(/^\d{2}/)
+  const numCode = numMatch ? numMatch[0] : ''
+  const projectKey = escapeAttr(project.id || project.slug || project.projectNumber || project.title || 'proj')
+
   const descriptionHtml = (project.description || [])
     .map((p, i) => `<p ${i > 0 ? 'style="margin-top: 0.75rem;"' : ''}>${p}</p>`)
     .join('')
@@ -106,20 +169,101 @@ function renderProjectCard(project, lang = getCurrentLang()) {
     linksHtml += `<a href="${project.reportLink}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">${t('card.techReport', lang)}</a>\n`
   }
 
-  const idAttr = project.id ? `id="${project.id}"` : ''
-  const featuredClass = project.featured ? ' project-card--featured' : ''
+  const idAttr = project.id ? `id="${escapeAttr(project.id)}"` : ''
+  const classes = [
+    'bento-item',
+    'project-card',
+    project.featured ? 'project-card--featured' : '',
+    hasMedia ? 'project-card--with-media' : '',
+    hasMedia && layoutMeta.reverse ? 'project-card--reverse' : '',
+    !hasMedia && layoutMeta.solo ? 'project-card--solo' : ''
+  ].filter(Boolean).join(' ')
+
+  if (!hasMedia) {
+    return `
+      <div ${idAttr} class="${classes}">
+        <div class="project-card-head">
+          <div class="project-number">${project.projectNumber || ''}</div>
+          <span class="tag">${tags}</span>
+        </div>
+        <div>
+          <h3>${project.title || ''}</h3>
+          ${descriptionHtml}
+          ${metricsHtml}
+          ${highlightsHtml ? `<div class="project-highlights">${highlightsHtml}</div>` : ''}
+        </div>
+        ${linksHtml ? `<div class="card-links">${linksHtml}</div>` : ''}
+      </div>
+    `
+  }
+
+  const totalCount = mediaList.length
+  const initialIndex = Math.max(0, Math.min(totalCount - 1, layoutMeta.initialSlide || 0))
+  const firstMedia = mediaList[initialIndex]
+  const figLabel = `${t('media.fig', lang)} ${String(initialIndex + 1).padStart(2, '0')}${totalCount > 1 ? ` / ${String(totalCount).padStart(2, '0')}` : ''}`
+  const navButtonsHtml = totalCount > 1
+    ? `
+      <button type="button" class="media-nav-btn media-nav-btn--prev" aria-label="${escapeAttr(t('media.prev', lang))}">‹</button>
+      <button type="button" class="media-nav-btn media-nav-btn--next" aria-label="${escapeAttr(t('media.next', lang))}">›</button>
+    `
+    : ''
+  const thumbsHtml = totalCount > 1
+    ? `<div class="media-thumbs">${mediaList.map((m, idx) => {
+        const activeClass = idx === initialIndex ? ' is-active' : ''
+        const thumbVisual = m.poster
+          ? `<img src="${escapeAttr(m.poster)}" alt="" loading="lazy" decoding="async" />`
+          : isVideoMedia(m)
+            ? `<span class="media-thumb-video" aria-hidden="true">▶</span>`
+            : `<img src="${escapeAttr(m.src)}" alt="" loading="lazy" decoding="async" />`
+        return `
+          <button type="button" class="media-thumb${activeClass}" data-slide-index="${idx}" aria-label="${escapeAttr(t('media.fig', lang))} ${String(idx + 1).padStart(2, '0')}" aria-pressed="${idx === initialIndex ? 'true' : 'false'}">
+            ${thumbVisual}
+          </button>
+        `
+      }).join('')}</div>`
+    : ''
 
   return `
-    <div ${idAttr} class="bento-item project-card${featuredClass}">
-      <div class="project-number">${project.projectNumber || ''}</div>
-      <span class="tag">${tags}</span>
-      <div>
-        <h3>${project.title || ''}</h3>
-        ${descriptionHtml}
-        ${metricsHtml}
-        ${highlightsHtml ? `<div class="project-highlights">${highlightsHtml}</div>` : ''}
+    <div ${idAttr} class="${classes}">
+      ${numCode ? `<span class="project-watermark" aria-hidden="true">${numCode}</span>` : ''}
+      <div class="project-card-body">
+        <div class="project-card-head">
+          <div class="project-number">${project.projectNumber || ''}</div>
+          <span class="tag">${tags}</span>
+        </div>
+        <div>
+          <h3>${project.title || ''}</h3>
+          ${descriptionHtml}
+          ${metricsHtml}
+          ${highlightsHtml ? `<div class="project-highlights">${highlightsHtml}</div>` : ''}
+        </div>
+        ${linksHtml ? `<div class="card-links">${linksHtml}</div>` : ''}
       </div>
-      ${linksHtml ? `<div class="card-links">${linksHtml}</div>` : ''}
+      <div class="media-stage${totalCount > 1 ? ' media-stage--multi' : ''}" data-project-key="${projectKey}" data-active-index="${initialIndex}">
+        <div class="media-viewport-shell">
+          <button type="button" class="media-viewport" aria-label="${escapeAttr(t('media.expand', lang))}">
+            <span class="media-reticle reticle-tl" aria-hidden="true"></span>
+            <span class="media-reticle reticle-tr" aria-hidden="true"></span>
+            <span class="media-reticle reticle-bl" aria-hidden="true"></span>
+            <span class="media-reticle reticle-br" aria-hidden="true"></span>
+            <div class="media-canvas">
+              ${renderMediaElement(firstMedia, { controls: false, isLightbox: false })}
+            </div>
+            <div class="media-hud">
+              <div class="media-hud-left">
+                <span class="media-fig">${figLabel}</span>
+                <span class="media-type-pill">${getMediaBadgeLabel(firstMedia, lang)}</span>
+              </div>
+              <span class="media-expand-btn" aria-hidden="true">⤢</span>
+            </div>
+          </button>
+          ${navButtonsHtml}
+        </div>
+        <div class="media-caption-bar">
+          <p class="media-caption">${firstMedia.caption || ''}</p>
+        </div>
+        ${thumbsHtml}
+      </div>
     </div>
   `
 }
@@ -296,11 +440,316 @@ async function loadBlogPosts(lang = getCurrentLang()) {
   }
 }
 
+// ─── Media stage switcher, video observer & fullscreen dark lightbox ─────────
+function observeMediaVideos() {
+  const videos = document.querySelectorAll('.media-stage video.media-asset')
+  if (mediaVideoObserver) {
+    mediaVideoObserver.disconnect()
+  }
+  if (videos.length === 0 || typeof IntersectionObserver === 'undefined') return
+  if (!mediaVideoObserver) {
+    mediaVideoObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target
+        if (!(video instanceof HTMLVideoElement)) return
+        if (entry.isIntersecting) {
+          video.play().catch(() => {})
+        } else {
+          video.pause()
+        }
+      })
+    }, { threshold: 0.25 })
+  }
+  videos.forEach((v) => mediaVideoObserver.observe(v))
+}
+
+function switchStageSlide(stageEl, nextIndex, lang = getCurrentLang()) {
+  if (!stageEl) return
+  const key = stageEl.dataset.projectKey
+  const entry = projectMediaStore.get(key)
+  if (!entry || entry.media.length === 0) return
+
+  const total = entry.media.length
+  const idx = ((nextIndex % total) + total) % total
+  const item = entry.media[idx]
+  stageEl.dataset.activeIndex = String(idx)
+
+  const canvas = stageEl.querySelector('.media-canvas')
+  if (canvas) {
+    const oldVideo = canvas.querySelector('video')
+    if (oldVideo) oldVideo.pause()
+    canvas.classList.add('is-switching')
+    canvas.innerHTML = renderMediaElement(item, { controls: false, isLightbox: false })
+    attachMediaAssetSafety(canvas)
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => canvas.classList.remove('is-switching'))
+    })
+  }
+
+  const figEl = stageEl.querySelector('.media-fig')
+  if (figEl) {
+    figEl.textContent = `${t('media.fig', lang)} ${String(idx + 1).padStart(2, '0')}${total > 1 ? ` / ${String(total).padStart(2, '0')}` : ''}`
+  }
+
+  const typeEl = stageEl.querySelector('.media-type-pill')
+  if (typeEl) {
+    typeEl.textContent = getMediaBadgeLabel(item, lang)
+  }
+
+  const capEl = stageEl.querySelector('.media-caption')
+  if (capEl) {
+    capEl.textContent = item.caption || ''
+  }
+
+  stageEl.querySelectorAll('.media-thumb').forEach((btn, i) => {
+    const active = i === idx
+    btn.classList.toggle('is-active', active)
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+  })
+
+  observeMediaVideos()
+}
+
+function ensureLightbox() {
+  if (lightboxState) return lightboxState
+
+  const overlay = document.createElement('div')
+  overlay.className = 'media-lightbox'
+  overlay.setAttribute('role', 'dialog')
+  overlay.setAttribute('aria-modal', 'true')
+  overlay.setAttribute('aria-hidden', 'true')
+  overlay.innerHTML = `
+    <div class="media-lightbox-dialog">
+      <div class="media-lightbox-top">
+        <div class="media-lightbox-meta">
+          <span class="media-lightbox-num"></span>
+          <h3 class="media-lightbox-title"></h3>
+        </div>
+        <div class="media-lightbox-actions">
+          <span class="media-lightbox-counter"></span>
+          <button type="button" class="media-lightbox-close" aria-label="Close preview">×</button>
+        </div>
+      </div>
+      <div class="media-lightbox-stage">
+        <button type="button" class="media-lightbox-nav media-lightbox-nav--prev" aria-label="Previous visual">‹</button>
+        <div class="media-lightbox-canvas"></div>
+        <button type="button" class="media-lightbox-nav media-lightbox-nav--next" aria-label="Next visual">›</button>
+      </div>
+      <div class="media-lightbox-bottom">
+        <div class="media-lightbox-caption-row">
+          <p class="media-lightbox-caption"></p>
+          <span class="media-lightbox-hint"></span>
+        </div>
+        <div class="media-lightbox-thumbs"></div>
+      </div>
+    </div>
+  `
+  document.body.appendChild(overlay)
+
+  const state = {
+    overlay,
+    dialog: overlay.querySelector('.media-lightbox-dialog'),
+    numEl: overlay.querySelector('.media-lightbox-num'),
+    titleEl: overlay.querySelector('.media-lightbox-title'),
+    counterEl: overlay.querySelector('.media-lightbox-counter'),
+    closeBtn: overlay.querySelector('.media-lightbox-close'),
+    prevBtn: overlay.querySelector('.media-lightbox-nav--prev'),
+    nextBtn: overlay.querySelector('.media-lightbox-nav--next'),
+    canvasEl: overlay.querySelector('.media-lightbox-canvas'),
+    captionEl: overlay.querySelector('.media-lightbox-caption'),
+    hintEl: overlay.querySelector('.media-lightbox-hint'),
+    thumbsEl: overlay.querySelector('.media-lightbox-thumbs'),
+    isOpen: false,
+    projectKey: null,
+    index: 0,
+    lang: getCurrentLang(),
+    lastFocused: null
+  }
+
+  const close = () => {
+    if (!state.isOpen) return
+    state.isOpen = false
+    const video = state.canvasEl.querySelector('video')
+    if (video) video.pause()
+    state.canvasEl.innerHTML = ''
+    overlay.classList.remove('is-open')
+    overlay.setAttribute('aria-hidden', 'true')
+    document.body.classList.remove('lightbox-open')
+    document.body.setAttribute('data-hover', 'false')
+    if (window.lenis) window.lenis.start()
+    if (state.lastFocused && state.lastFocused.isConnected && typeof state.lastFocused.focus === 'function') {
+      state.lastFocused.focus({ preventScroll: true })
+    }
+    state.lastFocused = null
+  }
+
+  const renderSlide = (nextIdx) => {
+    const entry = projectMediaStore.get(state.projectKey)
+    if (!entry || entry.media.length === 0) {
+      close()
+      return
+    }
+    const total = entry.media.length
+    const idx = ((nextIdx % total) + total) % total
+    state.index = idx
+    const item = entry.media[idx]
+    const lang = state.lang || getCurrentLang()
+
+    state.numEl.textContent = entry.projectNumber || ''
+    state.titleEl.textContent = entry.title || ''
+    state.counterEl.textContent = `${t('media.fig', lang)} ${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')} · ${getMediaBadgeLabel(item, lang)}`
+    state.closeBtn.setAttribute('aria-label', t('media.close', lang))
+    state.prevBtn.setAttribute('aria-label', t('media.prev', lang))
+    state.nextBtn.setAttribute('aria-label', t('media.next', lang))
+    state.prevBtn.hidden = total <= 1
+    state.nextBtn.hidden = total <= 1
+
+    const oldVideo = state.canvasEl.querySelector('video')
+    if (oldVideo) oldVideo.pause()
+    state.canvasEl.innerHTML = renderMediaElement(item, { controls: true, isLightbox: true })
+    attachMediaAssetSafety(state.canvasEl)
+
+    state.captionEl.textContent = item.caption || ''
+    state.hintEl.textContent = t('media.hint', lang)
+
+    if (total > 1) {
+      state.thumbsEl.hidden = false
+      state.thumbsEl.innerHTML = entry.media.map((m, i) => {
+        const activeClass = i === idx ? ' is-active' : ''
+        const visual = m.poster
+          ? `<img src="${escapeAttr(m.poster)}" alt="" />`
+          : isVideoMedia(m)
+            ? `<span class="media-thumb-video" aria-hidden="true">▶</span>`
+            : `<img src="${escapeAttr(m.src)}" alt="" />`
+        return `<button type="button" class="media-thumb${activeClass}" data-lb-index="${i}" aria-label="${escapeAttr(t('media.fig', lang))} ${String(i + 1).padStart(2, '0')}">${visual}</button>`
+      }).join('')
+
+      state.thumbsEl.querySelectorAll('[data-lb-index]').forEach((btn) => {
+        bindCursorHover(btn)
+        btn.addEventListener('click', () => {
+          renderSlide(Number(btn.dataset.lbIndex))
+        })
+      })
+    } else {
+      state.thumbsEl.hidden = true
+      state.thumbsEl.innerHTML = ''
+    }
+  }
+
+  state.close = close
+  state.renderSlide = renderSlide
+
+  bindCursorHover(state.closeBtn)
+  bindCursorHover(state.prevBtn)
+  bindCursorHover(state.nextBtn)
+
+  state.closeBtn.addEventListener('click', close)
+  state.prevBtn.addEventListener('click', () => renderSlide(state.index - 1))
+  state.nextBtn.addEventListener('click', () => renderSlide(state.index + 1))
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close()
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (!state.isOpen) return
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      close()
+    } else if (e.key === 'ArrowLeft') {
+      const entry = projectMediaStore.get(state.projectKey)
+      if (entry && entry.media.length > 1) {
+        e.preventDefault()
+        renderSlide(state.index - 1)
+      }
+    } else if (e.key === 'ArrowRight') {
+      const entry = projectMediaStore.get(state.projectKey)
+      if (entry && entry.media.length > 1) {
+        e.preventDefault()
+        renderSlide(state.index + 1)
+      }
+    }
+  })
+
+  lightboxState = state
+  return state
+}
+
+function openMediaLightbox(projectKey, startIndex = 0, lang = getCurrentLang()) {
+  const entry = projectMediaStore.get(projectKey)
+  if (!entry || entry.media.length === 0) return
+
+  const lb = ensureLightbox()
+  lb.lastFocused = document.activeElement
+  lb.projectKey = projectKey
+  lb.lang = lang
+  lb.isOpen = true
+
+  lb.renderSlide(startIndex)
+  lb.overlay.classList.add('is-open')
+  lb.overlay.setAttribute('aria-hidden', 'false')
+  document.body.classList.add('lightbox-open')
+  if (window.lenis) window.lenis.stop()
+  lb.closeBtn.focus({ preventScroll: true })
+}
+
+function wireProjectMediaInteractions(lang = getCurrentLang()) {
+  document.querySelectorAll('.media-stage').forEach((stageEl) => {
+    attachMediaAssetSafety(stageEl)
+
+    const viewportBtn = stageEl.querySelector('.media-viewport')
+    const prevBtn = stageEl.querySelector('.media-nav-btn--prev')
+    const nextBtn = stageEl.querySelector('.media-nav-btn--next')
+    const thumbBtns = stageEl.querySelectorAll('.media-thumb')
+
+    if (viewportBtn) {
+      bindCursorHover(viewportBtn)
+      viewportBtn.addEventListener('click', () => {
+        const key = stageEl.dataset.projectKey
+        const idx = Number(stageEl.dataset.activeIndex || 0)
+        openMediaLightbox(key, idx, lang)
+      })
+    }
+
+    if (prevBtn) {
+      bindCursorHover(prevBtn)
+      prevBtn.addEventListener('click', () => {
+        const curr = Number(stageEl.dataset.activeIndex || 0)
+        switchStageSlide(stageEl, curr - 1, lang)
+      })
+    }
+
+    if (nextBtn) {
+      bindCursorHover(nextBtn)
+      nextBtn.addEventListener('click', () => {
+        const curr = Number(stageEl.dataset.activeIndex || 0)
+        switchStageSlide(stageEl, curr + 1, lang)
+      })
+    }
+
+    thumbBtns.forEach((btn) => {
+      bindCursorHover(btn)
+      btn.addEventListener('click', () => {
+        switchStageSlide(stageEl, Number(btn.dataset.slideIndex || 0), lang)
+      })
+    })
+  })
+
+  observeMediaVideos()
+}
+
 // ─── Load projects from local data and inject into category containers ────────
 async function loadProjects(lang = getCurrentLang()) {
   try {
     const projects = await getProjects(lang)
     if (!projects || projects.length === 0) return
+
+    const prevSlideMap = new Map()
+    document.querySelectorAll('.media-stage[data-project-key]').forEach((stageEl) => {
+      prevSlideMap.set(stageEl.dataset.projectKey, Number(stageEl.dataset.activeIndex || 0))
+    })
+
+    projectMediaStore.clear()
 
     const byCategory = { HW: [], FS: [], AI: [] }
     projects.forEach(proj => {
@@ -316,11 +765,62 @@ async function loadProjects(lang = getCurrentLang()) {
       }
       const container = document.getElementById(`projects-${cat}`)
       if (!container) return
-      container.innerHTML = catProjects.map(proj => renderProjectCard(proj, lang)).join('')
+
+      // Pre-compute alternating media side & solo full-span guards to prevent orphan gaps
+      let mediaRank = 0
+      const layoutMetas = catProjects.map((proj) => {
+        const hasMedia = Array.isArray(proj.media) && proj.media.some(m => m && m.src)
+        if (hasMedia) {
+          const reverse = mediaRank % 2 === 1
+          mediaRank += 1
+          return { hasMedia: true, reverse, solo: false }
+        }
+        return { hasMedia: false, reverse: false, solo: false }
+      })
+
+      let runStart = -1
+      for (let i = 0; i <= catProjects.length; i++) {
+        const isTextOnly = i < catProjects.length && !layoutMetas[i].hasMedia
+        if (isTextOnly) {
+          if (runStart === -1) runStart = i
+        } else if (runStart !== -1) {
+          const runLen = i - runStart
+          if (runLen % 2 === 1) {
+            layoutMetas[i - 1].solo = true
+          }
+          runStart = -1
+        }
+      }
+
+      catProjects.forEach((proj, idx) => {
+        const mediaList = Array.isArray(proj.media) ? proj.media.filter(m => m && m.src) : []
+        const key = proj.id || proj.slug || proj.projectNumber || proj.title || `proj-${cat}-${idx}`
+        if (mediaList.length > 0) {
+          projectMediaStore.set(String(key), {
+            key: String(key),
+            title: proj.title || '',
+            projectNumber: proj.projectNumber || '',
+            media: mediaList
+          })
+          layoutMetas[idx].initialSlide = prevSlideMap.get(String(key)) || 0
+        }
+      })
+
+      container.innerHTML = catProjects
+        .map((proj, idx) => renderProjectCard(proj, lang, layoutMetas[idx]))
+        .join('')
       injected = true
     })
 
-    if (injected) wireUpInteractions()
+    if (injected) {
+      wireProjectMediaInteractions(lang)
+      wireUpInteractions()
+    }
+
+    if (lightboxState && lightboxState.isOpen) {
+      lightboxState.lang = lang
+      lightboxState.renderSlide(lightboxState.index)
+    }
   } catch (err) {
     console.warn('Local projects load failed.', err)
   }

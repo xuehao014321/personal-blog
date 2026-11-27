@@ -35,6 +35,15 @@
       "670ms Avg Edge Latency",
       "500 Heavy Drops · Zero Brownouts",
       "Kimi K2.6 Selective Fallback"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "schematic",
+        "src": "/projects/ecosortnet.svg",
+        "alt": "EcoSortNet hierarchical multi-modal sensor fusion architecture and ablation chart",
+        "caption": "5-sensor Pi 5 fusion pipeline, isolated 24V/5V/3.3V actuation & n=200 ablation (89.5% vs 74.5%)."
+      }
     ]
   },
   {
@@ -58,6 +67,15 @@
       "UDP Drop Rate 84% → 0%",
       "LiDAR Endianness Lab",
       "I2C & Hash Visualizers"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "schematic",
+        "src": "/projects/fae-labs.svg",
+        "alt": "C++ LiDAR 0xAA 0x55 variable-length framing diagram and UDP socket loss reduction",
+        "caption": "0xAA 0x55 variable-length frame parser & Linux UDP socket drop reduction (84% → 0%)."
+      }
     ]
   },
   {
@@ -82,6 +100,15 @@
       "Anti-Hallucination Bill Parser",
       "IMAP Encrypted-ZIP Unlock"
     ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "ui",
+        "src": "/projects/atom-workbench.svg",
+        "alt": "Atom Workbench multi-tenant SQLite3 and anti-hallucination bill parser overview",
+        "caption": "AsyncLocalStorage 9-table SQLite isolation, rule-first + DeepSeek Vision parsing & 124/124 test pass."
+      }
+    ],
     "githubLink": "https://github.com/xuehao014321/atom_workbench"
   },
   {
@@ -105,6 +132,15 @@
       "GSAP ScrollTrigger & 3D OptionWheel",
       "OGL WebGL Metaballs",
       "Zero-Backend Static JSON Layer"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "ui",
+        "src": "/projects/blog-3d.svg",
+        "alt": "3D Personal Tech Blog day-night hero split and Three.js Astro Boy orbital stage",
+        "caption": "Day/Night blend hero, 57.8MB chunked Three.js GLB choreography & zero-backend EN/ZH static architecture."
+      }
     ],
     "githubLink": "https://github.com/xuehao014321/personal-blog",
     "demoLink": "https://personal-blog.xuehao014321.workers.dev/"
@@ -174,6 +210,15 @@
       "Per-Faculty Isolated Sessions",
       "DPAPI Encrypted Keys",
       "PyInstaller + Inno Setup v2.0.0"
+    ],
+    "media": [
+      {
+        "type": "image",
+        "badge": "schematic",
+        "src": "/projects/wble-agent.svg",
+        "alt": "UTAR WBLE Auto-Agent PyQt6 interface and 4-tier LLM fallback cascade",
+        "caption": "PyQt6 desktop monitor, isolated Playwright sessions, DPAPI vault & 4-tier LLM fallback cascade."
+      }
     ],
     "githubLink": "https://github.com/xuehao014321/Wble_agent"
   },

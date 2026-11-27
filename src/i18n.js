@@ -72,7 +72,19 @@ export const UI_COPY = {
     'card.minRead': 'min read',
     'card.github': 'GitHub ↗',
     'card.liveDemo': 'Live Demo ↗',
-    'card.techReport': 'Technical Report ↗'
+    'card.techReport': 'Technical Report ↗',
+
+    'media.fig': 'FIG.',
+    'media.schematic': 'SCHEMATIC',
+    'media.photo': 'PHOTO',
+    'media.gif': 'GIF · LOOP',
+    'media.video': 'DEMO · LOOP',
+    'media.ui': 'UI PREVIEW',
+    'media.expand': 'Inspect full view',
+    'media.prev': 'Previous visual',
+    'media.next': 'Next visual',
+    'media.close': 'Close preview',
+    'media.hint': 'Click frame to expand · ← → navigate · Esc close'
   },
   zh: {
     'meta.title.home': '薛皓 Xue Hao | 嵌入式系统、协议工程与 Agentic AI',
@@ -145,7 +157,19 @@ export const UI_COPY = {
     'card.minRead': '分钟阅读',
     'card.github': 'GitHub ↗',
     'card.liveDemo': '在线演示 ↗',
-    'card.techReport': '技术报告 ↗'
+    'card.techReport': '技术报告 ↗',
+
+    'media.fig': '图',
+    'media.schematic': '架构图解',
+    'media.photo': '实物拍摄',
+    'media.gif': '动图演示',
+    'media.video': '视频演示',
+    'media.ui': '界面预览',
+    'media.expand': '放大查看详情',
+    'media.prev': '上一张',
+    'media.next': '下一张',
+    'media.close': '关闭预览',
+    'media.hint': '点击画面放大 · ← → 切换 · Esc 关闭'
   }
 }
 
