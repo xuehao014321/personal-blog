@@ -1,47 +1,70 @@
 import './style.css'
 import './glitch.css'
-import './bubble-menu.css'
 import './spiderverse-button.css'
 import './scrambled-text.css'
 import { getBlogPosts, getProjects, getAboutItems } from './content.js'
-import { initBubbleMenu } from './bubble-menu.js'
+import { getCurrentLang, setLang, onLangChange, t, applyStaticTranslations } from './i18n.js'
 import { initScrambledText } from './scrambled-text.js'
 import { init3DScene } from './3d-scene.js'
 
 // Initialize 3D WebGL Background Scene (model.glb)
 init3DScene();
 
-// Initialize Navigation Menu
-initBubbleMenu('#bubble-menu-container', {
-  logo: 'HX',
-  menuBg: '#ffffff',
-  menuContentColor: '#111111'
-});
+// Apply initial language before splitting scramble lines
+const initialLang = getCurrentLang();
+applyStaticTranslations(initialLang);
 
 // Initialize Scrambled Text (3 lines)
-initScrambledText('.scramble-line', {
+const scrambledTextController = initScrambledText('.scramble-line', {
   radius: 120,
   duration: 1.2,
   speed: 0.6,
   scrambleChars: '01.:/\\|'
 });
 
-// ─── Render blog post card HTML ───────────────────────────────────────────────
-function renderPostCard(post) {
+// Wire Language Toggle & Top Nav Cursor Feedback
+const langToggleBtn = document.getElementById('lang-toggle');
+if (langToggleBtn) {
+  langToggleBtn.addEventListener('click', () => {
+    setLang(getCurrentLang() === 'en' ? 'zh' : 'en');
+  });
+}
+
+document.querySelectorAll('.lang-toggle, .top-nav-link').forEach((el) => {
+  el.addEventListener('mouseenter', () => {
+    document.body.setAttribute('data-hover', 'true');
+  });
+  el.addEventListener('mouseleave', () => {
+    document.body.setAttribute('data-hover', 'false');
+  });
+});
+
+// ─── Render blog post detail pane (borderless inside OptionWheel card) ──────
+function renderPostCard(post, lang = getCurrentLang()) {
   const tags = (post.tags || []).join(' · ')
   const hasLink = Boolean(post.link && post.link !== '#')
-  const isGitHub = hasLink && /^https?:\/\/(www\.)?github\.com/i.test(post.link)
-  const linkLabel = isGitHub ? 'View Repo ↗' : 'Read Article ↗'
-  const linkHtml = hasLink
-    ? `<a href="${post.link}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">${linkLabel}</a>`
-    : ''
-  const readTime = post.readTime ? `<span class="read-time">${post.readTime} min read</span>` : ''
+  let linkHtml = ''
+  if (hasLink) {
+    const isExternal = /^https?:\/\//i.test(post.link)
+    const isGitHub = isExternal && /^https?:\/\/(www\.)?github\.com/i.test(post.link)
+    const isProjectDeepLink = !isExternal && post.link.startsWith('/projects.html')
+    const linkLabel = isGitHub
+      ? t('card.viewRepo', lang)
+      : isExternal
+        ? t('card.readArticle', lang)
+        : isProjectDeepLink
+          ? t('card.exploreProject', lang)
+          : t('card.viewDetails', lang)
+    const attrs = isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''
+    linkHtml = `<a href="${post.link}" class="card-link card-link--primary" ${attrs}>${linkLabel}</a>`
+  }
+  const readTime = post.readTime ? `<span class="read-time">${post.readTime} ${t('card.minRead', lang)}</span>` : ''
   const footerHtml = (linkHtml || readTime)
     ? `<div class="card-links">${linkHtml}${readTime}</div>`
     : ''
   return `
-    <div class="bento-item gs_reveal" style="opacity:0;transform:translateY(40px)">
-      <span class="tag">${tags}</span>
+    <div class="post-detail">
+      ${tags ? `<span class="tag">${tags}</span>` : ''}
       <div>
         <h3>${post.title}</h3>
         <p>${post.excerpt || ''}</p>
@@ -52,12 +75,21 @@ function renderPostCard(post) {
 }
 
 // ─── Render project card HTML ─────────────────────────────────────────────────
-function renderProjectCard(project) {
+function renderProjectCard(project, lang = getCurrentLang()) {
   const tags = (project.tags || []).join(' · ')
   
   const descriptionHtml = (project.description || [])
     .map((p, i) => `<p ${i > 0 ? 'style="margin-top: 0.75rem;"' : ''}>${p}</p>`)
     .join('')
+
+  const metricsHtml = (project.metrics && project.metrics.length > 0)
+    ? `<div class="project-metrics">${project.metrics.map(m => `
+        <div class="project-metric">
+          <span class="metric-value">${m.value}</span>
+          <span class="metric-label">${m.label}</span>
+        </div>
+      `).join('')}</div>`
+    : ''
 
   const highlightsHtml = (project.highlights || [])
     .map(h => `<span class="highlight">${h}</span>`)
@@ -65,22 +97,26 @@ function renderProjectCard(project) {
 
   let linksHtml = ''
   if (project.githubLink) {
-    linksHtml += `<a href="${project.githubLink}" class="card-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a>\n`
+    linksHtml += `<a href="${project.githubLink}" class="card-link" target="_blank" rel="noopener noreferrer">${t('card.github', lang)}</a>\n`
   }
   if (project.demoLink) {
-    linksHtml += `<a href="${project.demoLink}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>\n`
+    linksHtml += `<a href="${project.demoLink}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">${t('card.liveDemo', lang)}</a>\n`
   }
   if (project.reportLink) {
-    linksHtml += `<a href="${project.reportLink}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">Technical Report ↗</a>\n`
+    linksHtml += `<a href="${project.reportLink}" class="card-link card-link--primary" target="_blank" rel="noopener noreferrer">${t('card.techReport', lang)}</a>\n`
   }
 
+  const idAttr = project.id ? `id="${project.id}"` : ''
+  const featuredClass = project.featured ? ' project-card--featured' : ''
+
   return `
-    <div class="bento-item gs_reveal project-card" style="opacity:0;transform:translateY(40px)">
+    <div ${idAttr} class="bento-item project-card${featuredClass}">
       <div class="project-number">${project.projectNumber || ''}</div>
       <span class="tag">${tags}</span>
       <div>
         <h3>${project.title || ''}</h3>
         ${descriptionHtml}
+        ${metricsHtml}
         ${highlightsHtml ? `<div class="project-highlights">${highlightsHtml}</div>` : ''}
       </div>
       ${linksHtml ? `<div class="card-links">${linksHtml}</div>` : ''}
@@ -115,7 +151,8 @@ function renderAboutCard(item) {
         const cls = l.isPrimary ? 'card-link card-link--primary' : 'card-link'
         const isExternal = /^https?:\/\//i.test(l.url)
         const attrs = isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''
-        return `<a href="${l.url}" class="${cls}" ${attrs}>${l.title} ↗</a>`
+        const arrow = isExternal ? '↗' : '→'
+        return `<a href="${l.url}" class="${cls}" ${attrs}>${l.title} ${arrow}</a>`
       }).join('\n')
     if (linkItems) {
       linksHtml = `<div class="card-links">${linkItems}</div>`
@@ -123,7 +160,7 @@ function renderAboutCard(item) {
   }
 
   return `
-    <div class="bento-item gs_reveal" style="opacity:0;transform:translateY(40px)">
+    <div class="bento-item">
       <span class="tag">${item.tag || ''}</span>
       <div>
         <h3>${item.title || ''}</h3>
@@ -146,27 +183,8 @@ function attachSpotlight(item) {
   })
 }
 
-// ─── Shared function to wire up GSAP and hover effects ────────────────────────
+// ─── Shared function to wire up hover effects and ScrollTrigger refresh ───────
 function wireUpInteractions() {
-  if (window.gsap) {
-    gsap.utils.toArray('.gs_reveal').forEach(elem => {
-      if (!elem.dataset.gsapReady) {
-        elem.dataset.gsapReady = 'true'
-        gsap.to(elem, {
-          scrollTrigger: {
-            trigger: elem,
-            start: 'top 85%',
-            toggleActions: 'play none none reverse',
-          },
-          y: 0,
-          opacity: 1,
-          duration: 1,
-          ease: 'power3.out',
-        })
-      }
-    })
-  }
-
   document.querySelectorAll('.bento-item').forEach(attachSpotlight)
 
   if (typeof ScrollTrigger !== 'undefined') {
@@ -175,10 +193,22 @@ function wireUpInteractions() {
 }
 
 // ─── Load blog posts from local data and inject into year containers ──────────
-async function loadBlogPosts() {
+const activeWheels = new Map()
+const selectedIndexByYear = new Map()
+let blogRenderToken = 0
+
+async function loadBlogPosts(lang = getCurrentLang()) {
+  const renderToken = ++blogRenderToken
   try {
-    const posts = await getBlogPosts()
-    if (!posts || posts.length === 0) return
+    const posts = await getBlogPosts(lang)
+    if (!posts || posts.length === 0 || renderToken !== blogRenderToken) return
+
+    activeWheels.forEach((wheel) => {
+      if (wheel && typeof wheel.destroy === 'function') {
+        wheel.destroy()
+      }
+    })
+    activeWheels.clear()
 
     const byYear = {}
     posts.forEach(post => {
@@ -194,6 +224,7 @@ async function loadBlogPosts() {
 
       // Render ALL years as a 3D OptionWheel to ensure consistent layout height!
       const job = import('./option-wheel.js').then(module => {
+        if (renderToken !== blogRenderToken) return;
         container.innerHTML = ''; // Clear container
 
         // Wrapper for the scrollable wheel
@@ -209,9 +240,12 @@ async function loadBlogPosts() {
 
         // Get just the concise titles for the wheel
         const titleItems = yearPosts.map(post => `<div class="wheel-title-text">${post.title}</div>`);
+        const savedIdx = selectedIndexByYear.get(year) ?? 0;
+        const initialIdx = Math.max(0, Math.min(savedIdx, yearPosts.length - 1));
 
-        new module.OptionWheel(wheelWrapper, {
+        const wheel = new module.OptionWheel(wheelWrapper, {
           items: titleItems,
+          defaultSelected: initialIdx,
           rowH: 80, // Tighter spacing for titles
           curve: 1.2, 
           tilt: 12,   
@@ -220,8 +254,9 @@ async function loadBlogPosts() {
           inset: 10,
           side: parseInt(year, 10) % 2 === 0 ? 'right' : 'left',
           onChange: (idx) => {
+            selectedIndexByYear.set(year, idx);
             // Update info wrapper with the full card when a wheel item is selected
-            infoWrapper.innerHTML = renderPostCard(yearPosts[idx]);
+            infoWrapper.innerHTML = renderPostCard(yearPosts[idx], lang);
             const card = infoWrapper.children[0];
             if (card) {
               attachSpotlight(card);
@@ -236,8 +271,10 @@ async function loadBlogPosts() {
           }
         });
 
-        // Render the default article immediately on load to prevent layout shifts
-        infoWrapper.innerHTML = renderPostCard(yearPosts[0]);
+        activeWheels.set(year, wheel);
+
+        // Render the active article immediately on load to prevent layout shifts
+        infoWrapper.innerHTML = renderPostCard(yearPosts[initialIdx], lang);
         const initialCard = infoWrapper.children[0];
         if (initialCard) {
           attachSpotlight(initialCard);
@@ -260,9 +297,9 @@ async function loadBlogPosts() {
 }
 
 // ─── Load projects from local data and inject into category containers ────────
-async function loadProjects() {
+async function loadProjects(lang = getCurrentLang()) {
   try {
-    const projects = await getProjects()
+    const projects = await getProjects(lang)
     if (!projects || projects.length === 0) return
 
     const byCategory = { HW: [], FS: [], AI: [] }
@@ -273,9 +310,13 @@ async function loadProjects() {
 
     let injected = false
     Object.entries(byCategory).forEach(([cat, catProjects]) => {
+      const countEl = document.getElementById(`count-${cat}`)
+      if (countEl) {
+        countEl.textContent = String(catProjects.length).padStart(2, '0')
+      }
       const container = document.getElementById(`projects-${cat}`)
       if (!container) return
-      container.innerHTML = catProjects.map(renderProjectCard).join('')
+      container.innerHTML = catProjects.map(proj => renderProjectCard(proj, lang)).join('')
       injected = true
     })
 
@@ -286,9 +327,9 @@ async function loadProjects() {
 }
 
 // ─── Load about items from local data and inject into section containers ──────
-async function loadAboutItems() {
+async function loadAboutItems(lang = getCurrentLang()) {
   try {
-    const items = await getAboutItems()
+    const items = await getAboutItems(lang)
     if (!items || items.length === 0) return
 
     const bySection = { bio: [], edu: [], skills: [] }
@@ -311,18 +352,68 @@ async function loadAboutItems() {
   }
 }
 
-// Load dynamic content
+// Scroll smoothly to hash target (after dynamic content mounts)
+let sidebarController = null
+
+function scrollToHashTarget() {
+  const hash = window.location.hash
+  if (!hash || hash.length <= 1) return
+  const targetId = decodeURIComponent(hash.slice(1))
+  const targetEl = document.getElementById(targetId)
+  if (!targetEl) return
+
+  if (sidebarController && sidebarController.scrollToSectionId(targetId)) {
+    return
+  }
+
+  if (window.lenis) {
+    window.lenis.scrollTo(targetEl, { offset: -110 })
+  } else {
+    targetEl.scrollIntoView({ behavior: 'smooth' })
+  }
+}
+
+window.addEventListener('hashchange', scrollToHashTarget)
+
+// Load dynamic content in initial language
 Promise.all([
-  loadBlogPosts(),
-  loadProjects(),
-  loadAboutItems()
+  loadBlogPosts(initialLang),
+  loadProjects(initialLang),
+  loadAboutItems(initialLang)
 ]).then(() => {
-  // Important: After DOM height changes from injected content, refresh GSAP!
+  // Important: After DOM height changes from injected content, refresh GSAP, sidebar spy, and handle deep-link hashes!
   if (typeof ScrollTrigger !== 'undefined') {
     setTimeout(() => {
       ScrollTrigger.refresh()
-    }, 300)
+      if (sidebarController) sidebarController.refresh(true)
+      scrollToHashTarget()
+    }, 150)
+  } else {
+    setTimeout(() => {
+      if (sidebarController) sidebarController.refresh(true)
+      scrollToHashTarget()
+    }, 150)
   }
+})
+
+// Re-render cleanly on EN/ZH toggle while preserving scroll position
+onLangChange((lang) => {
+  if (scrambledTextController && typeof scrambledTextController.rebuild === 'function') {
+    scrambledTextController.rebuild()
+  }
+
+  Promise.all([
+    loadBlogPosts(lang),
+    loadProjects(lang),
+    loadAboutItems(lang)
+  ]).then(() => {
+    if (typeof ScrollTrigger !== 'undefined') {
+      ScrollTrigger.refresh()
+    }
+    if (sidebarController) {
+      sidebarController.refresh(true)
+    }
+  })
 })
 
 
@@ -390,7 +481,7 @@ if (discoverBtn && timelineView) {
   });
 }
 
-const magneticElements = document.querySelectorAll('.magnetic, .magnetic-link, .nav-item');
+const magneticElements = document.querySelectorAll('.magnetic, .magnetic-link');
 magneticElements.forEach(el => {
   el.addEventListener('mouseenter', () => {
     if(el.dataset.cursor === "-inverse") {
@@ -437,40 +528,273 @@ if (window.gsap && document.querySelector('.hero-image')) {
 }
 
 
-// 5. ScrollSpy Logic (Left Sidebar syncs with Right Content)
-const sections = document.querySelectorAll('.content-section');
-const navItems = document.querySelectorAll('.nav-item');
+// 5. ScrollSpy Logic (Left Sidebar smoothly follows, aligns & glides with Right Content)
+function initSidebarScrollSpy() {
+  const sidebar = document.querySelector('.sticky-sidebar');
+  const navDots = sidebar ? sidebar.querySelector('.nav-dots') : null;
+  if (!sidebar || !navDots) return null;
 
-sections.forEach((section, index) => {
-  ScrollTrigger.create({
-    trigger: section,
-    start: "top center", // Trigger when the top of section hits center of viewport
-    end: "bottom center",
-    onEnter: () => setActiveNav(index),
-    onEnterBack: () => setActiveNav(index),
-  });
-});
+  const navItems = Array.from(navDots.querySelectorAll('.nav-item'));
+  const sectionPairs = navItems
+    .map((item) => {
+      const targetId = item.getAttribute('data-target');
+      const section = targetId ? document.getElementById(targetId) : null;
+      return section ? { item, section, targetId } : null;
+    })
+    .filter(Boolean);
 
-function setActiveNav(activeIndex) {
-  navItems.forEach((item, index) => {
-    if (index === activeIndex) {
-      item.classList.add('active');
-    } else {
-      item.classList.remove('active');
+  if (sectionPairs.length === 0) return null;
+
+  // Inject vertical rail progress fill + gliding active orb
+  const railFill = document.createElement('li');
+  railFill.className = 'nav-rail-fill';
+  railFill.setAttribute('aria-hidden', 'true');
+
+  const activeThumb = document.createElement('li');
+  activeThumb.className = 'nav-active-thumb';
+  activeThumb.setAttribute('aria-hidden', 'true');
+
+  navDots.prepend(activeThumb);
+  navDots.prepend(railFill);
+  navDots.classList.add('has-thumb');
+
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const getStickyTop = () =>
+    window.innerWidth > 1024 ? parseFloat(getComputedStyle(sidebar).top) || 120 : 96;
+
+  const getItemThumbY = (item) => {
+    const indicator = item.querySelector('.nav-indicator');
+    if (indicator) {
+      return indicator.getBoundingClientRect().top - navDots.getBoundingClientRect().top;
     }
+    return item.offsetTop + Math.max(0, (item.offsetHeight - 40) / 2);
+  };
+
+  const getTargetScrollOffset = (pair) => {
+    if (window.innerWidth <= 1024) return -96;
+    // Align section header badge (32px) horizontally with sidebar indicator circle (40px)
+    return -(getStickyTop() + getItemThumbY(pair.item) + 2);
+  };
+
+  const getDocumentTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+
+  let currentActiveIndex = -1;
+  let clickLockActive = false;
+  let clickLockTimer = null;
+  let syncRafId = null;
+
+  function positionThumb(index, immediate = false) {
+    if (window.innerWidth <= 1024) return;
+    const pair = sectionPairs[index];
+    if (!pair) return;
+    const targetY = getItemThumbY(pair.item);
+    const instant = immediate || prefersReducedMotion();
+
+    if (window.gsap) {
+      if (instant) {
+        window.gsap.set(activeThumb, { y: targetY });
+      } else {
+        window.gsap.to(activeThumb, {
+          y: targetY,
+          duration: 0.55,
+          ease: 'power3.out',
+          overwrite: 'auto'
+        });
+      }
+    } else {
+      activeThumb.style.transition = instant
+        ? 'none'
+        : 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
+      activeThumb.style.transform = `translate3d(0, ${targetY}px, 0)`;
+    }
+  }
+
+  function setActiveNav(activeIndex, { immediate = false } = {}) {
+    const clampedIndex = Math.max(0, Math.min(sectionPairs.length - 1, activeIndex));
+    const changed = clampedIndex !== currentActiveIndex;
+    currentActiveIndex = clampedIndex;
+
+    sectionPairs.forEach((pair, index) => {
+      const isActive = index === clampedIndex;
+      pair.item.classList.toggle('active', isActive);
+      pair.section.classList.toggle('is-active', isActive);
+      if (isActive) {
+        pair.item.setAttribute('aria-current', 'location');
+      } else {
+        pair.item.removeAttribute('aria-current');
+      }
+    });
+
+    if (changed || immediate) {
+      positionThumb(clampedIndex, immediate);
+    }
+  }
+
+  function updateRailProgress(scrollY) {
+    if (window.innerWidth <= 1024 || sectionPairs.length < 2) return;
+
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const stickyTop = getStickyTop();
+
+    const anchors = sectionPairs.map((pair) => {
+      const raw = getDocumentTop(pair.section) - (stickyTop + getItemThumbY(pair.item) + 2);
+      return Math.max(0, Math.min(maxScroll, raw));
+    });
+
+    // Guarantee strictly increasing anchors so piecewise interpolation never divides by 0
+    for (let i = 1; i < anchors.length; i++) {
+      if (anchors[i] <= anchors[i - 1]) {
+        anchors[i] = Math.min(maxScroll, anchors[i - 1] + 1);
+      }
+    }
+
+    const centers = sectionPairs.map((pair) => getItemThumbY(pair.item) + 20);
+    const totalTrack = Math.max(1, centers[centers.length - 1] - centers[0]);
+
+    let progress = 0;
+    if (scrollY <= anchors[0]) {
+      progress = 0;
+    } else if (scrollY >= anchors[anchors.length - 1] - 2 || scrollY >= maxScroll - 24) {
+      progress = 1;
+    } else {
+      for (let i = 0; i < anchors.length - 1; i++) {
+        if (scrollY >= anchors[i] && scrollY <= anchors[i + 1]) {
+          const segSpan = Math.max(1, anchors[i + 1] - anchors[i]);
+          const segT = (scrollY - anchors[i]) / segSpan;
+          const fillPx = centers[i] + (centers[i + 1] - centers[i]) * segT - centers[0];
+          progress = Math.max(0, Math.min(1, fillPx / totalTrack));
+          break;
+        }
+      }
+    }
+
+    railFill.style.transform = `translateX(-50%) scaleY(${progress.toFixed(4)})`;
+  }
+
+  function syncSidebarOnScroll({ immediateThumb = false } = {}) {
+    const scrollY = window.scrollY;
+    updateRailProgress(scrollY);
+
+    if (clickLockActive && !immediateThumb) return;
+
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    let nextIndex = 0;
+
+    if (scrollY <= 10) {
+      nextIndex = 0;
+    } else if (maxScroll > 0 && scrollY >= maxScroll - 24) {
+      nextIndex = sectionPairs.length - 1;
+    } else {
+      const stickyTop = getStickyTop();
+      const isDesktop = window.innerWidth > 1024;
+      for (let i = 0; i < sectionPairs.length; i++) {
+        const rect = sectionPairs[i].section.getBoundingClientRect();
+        const triggerY = isDesktop
+          ? stickyTop + getItemThumbY(sectionPairs[i].item) + 90
+          : Math.min(window.innerHeight * 0.38, 280);
+        if (rect.top <= triggerY) {
+          nextIndex = i;
+        }
+      }
+    }
+
+    setActiveNav(nextIndex, { immediate: immediateThumb });
+  }
+
+  function scheduleSidebarSync() {
+    if (syncRafId !== null) return;
+    syncRafId = requestAnimationFrame(() => {
+      syncRafId = null;
+      syncSidebarOnScroll();
+    });
+  }
+
+  function releaseClickLock() {
+    if (!clickLockActive) return;
+    clickLockActive = false;
+    clearTimeout(clickLockTimer);
+  }
+
+  function scrollToPair(index) {
+    const pair = sectionPairs[index];
+    if (!pair) return;
+
+    setActiveNav(index);
+    clearTimeout(clickLockTimer);
+    clickLockActive = true;
+
+    const instant = prefersReducedMotion();
+    const targetOffset = getTargetScrollOffset(pair);
+
+    if (window.lenis) {
+      window.lenis.scrollTo(pair.section, {
+        offset: targetOffset,
+        duration: instant ? 0 : 1.05,
+        immediate: instant,
+        onComplete: () => {
+          clickLockActive = false;
+          syncSidebarOnScroll();
+        }
+      });
+    } else {
+      pair.section.scrollIntoView({ behavior: instant ? 'auto' : 'smooth' });
+    }
+
+    clickLockTimer = setTimeout(() => {
+      clickLockActive = false;
+      syncSidebarOnScroll();
+    }, 1250);
+  }
+
+  // Wire click, keyboard accessibility & custom cursor hover (without pulling circles off the rail)
+  sectionPairs.forEach((pair, index) => {
+    pair.item.setAttribute('role', 'button');
+    pair.item.setAttribute('tabindex', '0');
+
+    pair.item.addEventListener('click', () => scrollToPair(index));
+    pair.item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        scrollToPair(index);
+      }
+    });
+    pair.item.addEventListener('mouseenter', () => {
+      document.body.setAttribute('data-hover', 'true');
+    });
+    pair.item.addEventListener('mouseleave', () => {
+      document.body.setAttribute('data-hover', 'false');
+    });
   });
+
+  lenis.on('scroll', scheduleSidebarSync);
+  window.addEventListener('scroll', scheduleSidebarSync, { passive: true });
+  window.addEventListener('wheel', releaseClickLock, { passive: true });
+  window.addEventListener('touchstart', releaseClickLock, { passive: true });
+  window.addEventListener('resize', () => syncSidebarOnScroll({ immediateThumb: true }));
+
+  const scrollContent = document.querySelector('.scroll-content');
+  if (scrollContent && typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => syncSidebarOnScroll({ immediateThumb: true }));
+    ro.observe(scrollContent);
+  }
+
+  // Initial paint alignment (no jump animation)
+  syncSidebarOnScroll({ immediateThumb: true });
+
+  return {
+    refresh: (immediate = false) => syncSidebarOnScroll({ immediateThumb: immediate }),
+    scrollToSectionId: (id) => {
+      const idx = sectionPairs.findIndex((p) => p.targetId === id);
+      if (idx === -1) return false;
+      scrollToPair(idx);
+      return true;
+    }
+  };
 }
 
-// Click navigation dots to scroll to section
-navItems.forEach(item => {
-  item.addEventListener('click', () => {
-    const targetId = item.getAttribute('data-target');
-    const targetSection = document.getElementById(targetId);
-    if(targetSection) {
-      lenis.scrollTo(targetSection, { offset: -100 });
-    }
-  });
-});
+sidebarController = initSidebarScrollSpy();
 
 // 6. Interactive Wave Path (Day/Night Divider)
 const wavePath = document.querySelector('.wave-path');

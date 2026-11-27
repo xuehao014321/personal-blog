@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="3D Personal Tech Blog day and night split editorial showcase">
+  <defs>
+    <radialGradient id="stage-glow" cx="72%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#09090C" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots-dark" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.06"/>
+    </pattern>
+  </defs>
+
+  <!-- Night Half Backdrop -->
+  <rect width="800" height="500" fill="#09090C"/>
+  <rect x="360" y="0" width="440" height="500" fill="url(#dots-dark)"/>
+  <rect width="800" height="500" fill="url(#stage-glow)"/>
+
+  <!-- Day Half with Curved Wave Divider -->
+  <path d="M 0 0 L 392 0 C 350 130, 424 250, 386 375 C 368 430, 382 470, 396 500 L 0 500 Z" fill="#F2F2F5"/>
+  <path d="M 392 0 C 350 130, 424 250, 386 375 C 368 430, 382 470, 396 500" fill="none" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="2"/>
+
+  <!-- Left Day Hero Editorial Elements -->
+  <text x="36" y="46" fill="#18181B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.4">DAY · LIGHT HERO</text>
+  <rect x="36" y="64" width="44" height="2" fill="#18181B"/>
+
+  <text x="36" y="136" fill="#09090B" font-family="Inter, system-ui, sans-serif" font-size="36" font-weight="800" letter-spacing="-1">XUE HAO</text>
+  <text x="36" y="168" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">EMBEDDED · FULL-STACK · AI</text>
+  <text x="36" y="190" fill="#52525B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">SCRAMBLED TEXT · WAAPI LOGO</text>
+
+  <!-- Minimal Geometric Hero Silhouette -->
+  <circle cx="298" cy="274" r="54" fill="#18181B" fill-opacity="0.08" stroke="#18181B" stroke-opacity="0.25"/>
+  <circle cx="298" cy="258" r="22" fill="#18181B"/>
+  <path d="M 262 320 C 266 290, 330 290, 334 320 Z" fill="#18181B"/>
+
+  <rect x="36" y="236" width="166" height="38" rx="19" fill="#09090B"/>
+  <text x="119" y="260" text-anchor="middle" fill="#F2F2F5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600">DISCOVER WORK →</text>
+
+  <!-- Left Bottom Specs -->
+  <rect x="36" y="424" width="290" height="44" rx="10" fill="#E4E4E7"/>
+  <text x="52" y="451" fill="#18181B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600">ZERO-BACKEND STATIC JSON</text>
+
+  <!-- Right Night 3D Orbital Stage -->
+  <text x="430" y="46" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" letter-spacing="1.4">NIGHT · WEBGL 3D STAGE</text>
+
+  <!-- Orbital Wireframe Rings -->
+  <ellipse cx="596" cy="232" rx="136" ry="52" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2" transform="rotate(-18 596 232)"/>
+  <ellipse cx="596" cy="232" rx="116" ry="44" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="5 4" transform="rotate(24 596 232)"/>
+  <circle cx="596" cy="232" r="82" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"/>
+
+  <!-- Stylized Geometric Astro Wireframe Emblem -->
+  <g stroke="#F2F2F5" fill="none" stroke-width="1.6">
+    <!-- Dual Hair Peaks / Cyber Helmet -->
+    <path d="M 556 218 C 556 178, 636 178, 636 218 C 636 254, 616 274, 596 274 C 576 274, 556 254, 556 218 Z" fill="#121218"/>
+    <path d="M 564 196 L 542 162 L 580 184"/>
+    <path d="M 618 188 L 652 156 L 634 202"/>
+    <!-- Wireframe Latitude & Visor -->
+    <path d="M 560 222 Q 596 234 632 222" stroke="#38BDF8" stroke-width="1.4"/>
+    <line x1="596" y1="184" x2="596" y2="274" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>
+    <circle cx="580" cy="224" r="5" fill="#38BDF8" stroke="none"/>
+    <circle cx="612" cy="224" r="5" fill="#38BDF8" stroke="none"/>
+    <!-- Shoulders Wireframe -->
+    <path d="M 556 306 L 574 282 L 618 282 L 636 306" stroke="#A1A1AA" stroke-width="1.4"/>
+  </g>
+
+  <!-- Orbit Nodes -->
+  <circle cx="476" cy="272" r="4" fill="#38BDF8"/>
+  <circle cx="712" cy="196" r="4" fill="#34D399"/>
+
+  <!-- Timeline Years Strip -->
+  <text x="454" y="376" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">2023</text>
+  <text x="524" y="376" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">2024</text>
+  <text x="594" y="376" fill="#D1D1D6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">2025</text>
+  <text x="664" y="376" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">2026</text>
+  <line x1="454" y1="388" x2="718" y2="388" stroke="#27272E" stroke-width="2"/>
+  <line x1="658" y1="388" x2="718" y2="388" stroke="#38BDF8" stroke-width="2.5"/>
+
+  <!-- Bottom Night Tech Pill -->
+  <rect x="424" y="424" width="344" height="44" rx="10" fill="#121215" stroke="#2B2B34"/>
+  <text x="596" y="451" text-anchor="middle" fill="#D1D1D6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">57.8MB Chunked GLB · GSAP · Lenis · OGL</text>
+</svg>

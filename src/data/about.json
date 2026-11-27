@@ -10,28 +10,18 @@
     ],
     "links": [
       {
-        "title": "Live Site",
-        "url": "https://personal-blog.xuehao014321.workers.dev/",
+        "title": "Projects",
+        "url": "/projects.html",
         "isPrimary": true
-      },
-      {
-        "title": "Email (Gmail)",
-        "url": "mailto:xuehao014321@gmail.com",
-        "isPrimary": false
-      },
-      {
-        "title": "QQ Mail",
-        "url": "mailto:1454068821@qq.com",
-        "isPrimary": false
-      },
-      {
-        "title": "Email (NTU)",
-        "url": "mailto:XU0011AO@e.ntu.edu.sg",
-        "isPrimary": false
       },
       {
         "title": "GitHub",
         "url": "https://github.com/xuehao014321",
+        "isPrimary": false
+      },
+      {
+        "title": "Contact",
+        "url": "#about-contact",
         "isPrimary": false
       }
     ],

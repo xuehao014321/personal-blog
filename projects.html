@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
-  <body class="page-dark">
+  <body class="page-dark" data-page="projects">
     <div class="noise"></div>
     <div class="cursor-dot"></div>
     <div class="cursor-outline"></div>
@@ -42,14 +42,20 @@
     </div>
   </a>
 
-  <div id="bubble-menu-container"></div>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <a href="/" class="top-nav-link" data-i18n="nav.home">Home</a>
+    <a href="/#timeline-view" class="top-nav-link" data-i18n="nav.blog">Blog</a>
+    <a href="/projects.html" class="top-nav-link active" aria-current="page" data-i18n="nav.projects">Projects</a>
+    <a href="/about.html" class="top-nav-link" data-i18n="nav.about">About</a>
+    <span class="top-nav-divider" aria-hidden="true"></span>
+    <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language">中文</button>
+  </nav>
 
   <main>
       <div class="page-hero dark-theme">
         <div class="page-hero-inner">
-          <p class="page-eyebrow">Hardware · Software · Systems</p>
-          <h1 class="page-title">Projects</h1>
-          <p class="page-subtitle">Real systems I've designed, wired, coded and debugged — from Raspberry Pi sensor fusion and C++/UDP FAE protocol labs to full-stack Node.js platforms and multi-LLM AI agents. Built across UTAR B.I.T. (Hons), Shanghai Raojee internship, and ahead of NTU Singapore M.Sc.</p>
+          <h1 class="page-title" data-i18n="projects.title">Projects</h1>
+          <p class="page-subtitle" data-i18n="projects.subtitle">Real systems I've designed, wired, coded and debugged — from Raspberry Pi sensor fusion and C++/UDP FAE protocol labs to full-stack Node.js platforms and multi-LLM AI agents. Built across UTAR B.I.T. (Hons), Shanghai Raojee internship, and ahead of NTU Singapore M.Sc.</p>
         </div>
       </div>
 
@@ -59,15 +65,18 @@
           <ul class="nav-dots">
             <li class="nav-item active" data-target="cat-hardware">
               <div class="nav-indicator"><span class="icon">HW</span></div>
-              <span class="nav-label">Hardware</span>
+              <span class="nav-label" data-i18n="projects.nav.hw">Hardware</span>
+              <span class="sidebar-count" id="count-HW"></span>
             </li>
             <li class="nav-item" data-target="cat-fullstack">
               <div class="nav-indicator"><span class="icon">FS</span></div>
-              <span class="nav-label">Full-Stack</span>
+              <span class="nav-label" data-i18n="projects.nav.fs">Full-Stack</span>
+              <span class="sidebar-count" id="count-FS"></span>
             </li>
             <li class="nav-item" data-target="cat-ai">
               <div class="nav-indicator"><span class="icon">AI</span></div>
-              <span class="nav-label">AI / Agents</span>
+              <span class="nav-label" data-i18n="projects.nav.ai">AI / Agents</span>
+              <span class="sidebar-count" id="count-AI"></span>
             </li>
           </ul>
         </aside>
@@ -78,7 +87,7 @@
           <article id="cat-hardware" class="content-section">
             <div class="section-header">
               <span class="section-badge">HW</span>
-              <h2>Hardware & Embedded</h2>
+              <h2 data-i18n="projects.sec.hw">Hardware & Embedded</h2>
             </div>
             <div class="projects-list" id="projects-HW"></div>
           </article>
@@ -87,7 +96,7 @@
           <article id="cat-fullstack" class="content-section">
             <div class="section-header">
               <span class="section-badge">FS</span>
-              <h2>Full-Stack & Frontend</h2>
+              <h2 data-i18n="projects.sec.fs">Full-Stack & Frontend</h2>
             </div>
             <div class="projects-list" id="projects-FS"></div>
           </article>
@@ -96,7 +105,7 @@
           <article id="cat-ai" class="content-section">
             <div class="section-header">
               <span class="section-badge">AI</span>
-              <h2>AI & Agents</h2>
+              <h2 data-i18n="projects.sec.ai">AI & Agents</h2>
             </div>
             <div class="projects-list" id="projects-AI"></div>
           </article>
@@ -104,11 +113,19 @@
         </div>
       </section>
 
-      <footer style="padding: 10rem 0; text-align: center; color: var(--text-secondary); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--bg-dark);">
-        <span class="gs_reveal">
-          <a href="/" style="color: inherit; text-decoration: underline; text-underline-offset: 4px;">← Back Home</a>
-          &nbsp;&middot;&nbsp; Xue Hao &middot; UTAR &rarr; NTU Singapore &middot; 2026
-        </span>
+      <footer class="site-footer">
+        <div class="site-footer-inner">
+          <nav class="site-footer-nav" aria-label="Footer navigation">
+            <a href="/" data-i18n="nav.home">Home</a>
+            <span class="footer-sep" aria-hidden="true">&middot;</span>
+            <a href="/#timeline-view" data-i18n="nav.blog">Blog</a>
+            <span class="footer-sep" aria-hidden="true">&middot;</span>
+            <a href="/projects.html" data-i18n="nav.projects">Projects</a>
+            <span class="footer-sep" aria-hidden="true">&middot;</span>
+            <a href="/about.html" data-i18n="nav.about">About</a>
+          </nav>
+          <p class="site-footer-meta" data-i18n="footer.meta">Xue Hao &middot; UTAR &rarr; NTU Singapore &middot; 2026</p>
+        </div>
       </footer>
     </main>
 

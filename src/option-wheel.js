@@ -20,6 +20,7 @@ export class OptionWheel {
     this.selectedIndex = this.defaultSelected;
     this.lastTime = 0;
     this.rafId = null;
+    this.destroyed = false;
     this.itemRefs = [];
     
     this.wheelTimer = null;
@@ -65,6 +66,10 @@ export class OptionWheel {
   }
 
   runFrame(now) {
+    if (this.destroyed) {
+      this.rafId = null;
+      return;
+    }
     const dt = Math.min((now - this.lastTime) / 1000, 0.05);
     this.lastTime = now;
     
@@ -222,12 +227,24 @@ export class OptionWheel {
   }
 
   handleItemClick(index) {
-    if (this.dragMoved || this.items.length === 0) return;
+    if (this.destroyed || this.dragMoved || this.items.length === 0) return;
     let d = index - (((this.target % this.items.length) + this.items.length) % this.items.length);
     if (this.loop && this.items.length > 1) {
       if (d > this.items.length / 2) d -= this.items.length;
       else if (d < -this.items.length / 2) d += this.items.length;
     }
     this.applyTarget(this.target + d, true);
+  }
+
+  destroy() {
+    this.destroyed = true;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    if (this.wheelTimer) {
+      clearTimeout(this.wheelTimer);
+      this.wheelTimer = null;
+    }
   }
 }

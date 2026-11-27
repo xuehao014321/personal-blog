@@ -1,0 +1,167 @@
+[
+  {
+    "title": "Linux 边缘板 I2C 与 GPIO 排障入门",
+    "slug": "i2c-gpio-diagnostics-linux-edge",
+    "tags": [
+      "I2C",
+      "GPIO",
+      "Linux",
+      "硬件排障"
+    ],
+    "excerpt": "记录在 Linux 边缘开发板上配置上拉电阻、扫描验证 I2C 设备地址，以及在将工业传感器接入 3.3V 引脚前隔离电压域的实战排障笔记。",
+    "readTime": 5,
+    "year": 2023,
+    "publishedAt": "2023-10-15T09:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
+  },
+  {
+    "title": "树莓派非阻塞 Python 传感器轮询架构",
+    "slug": "non-blocking-python-sensor-polling",
+    "tags": [
+      "Python",
+      "传感器",
+      "多线程",
+      "嵌入式"
+    ],
+    "excerpt": "对比串行轮询与解耦工作线程 + 时间戳队列方案，确保高速瞬态传感器脉冲不会在耗时计算阶段被遗漏。",
+    "readTime": 6,
+    "year": 2023,
+    "publishedAt": "2023-12-08T09:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
+  },
+  {
+    "title": "ToF、电感与电容探头融合破除反光误判",
+    "slug": "fusing-tof-inductive-capacitive-probes",
+    "tags": [
+      "传感器融合",
+      "VL53L0X",
+      "光耦隔离",
+      "硬件设计"
+    ],
+    "excerpt": "剖析单目 RGB 模型在顶光下混淆透明 PET 塑料与玻璃的根因，以及如何用 24V 光耦隔离电容探头与 5V 电感探头施加物理材质约束。",
+    "readTime": 7,
+    "year": 2024,
+    "publishedAt": "2024-06-20T09:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
+  },
+  {
+    "title": "重力滑道的滚动 FIFO 缓存与背景差分",
+    "slug": "rolling-fifo-background-subtraction-chutes",
+    "tags": [
+      "计算机视觉",
+      "FIFO 缓存",
+      "Raspberry Pi 5",
+      "FSM"
+    ],
+    "excerpt": "利用 50ms / 2.0s 滚动时间窗对齐上游传感器脉冲与下游 CSI 图像帧，并结合动态背景差分（alpha=0.04）补齐透明物体的触发盲区。",
+    "readTime": 6,
+    "year": 2024,
+    "publishedAt": "2024-11-14T09:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
+  },
+  {
+    "title": "海康安卓消费机 HEOP 打包与反射适配实录",
+    "slug": "hikvision-heop-reflection-hooks",
+    "tags": [
+      "Android HEOP",
+      "HikSDK",
+      "adb",
+      "现场交付"
+    ],
+    "excerpt": "复盘上海绕迹科技实习期间将 Web POS 落地海康消费机的全流程：.pk8/.pem 转 .jks 签名、WebViewFactory 反射 hookWebView()、adb 调试及七宝古镇商户现场培训。",
+    "readTime": 6,
+    "year": 2025,
+    "publishedAt": "2025-12-20T09:00:00Z",
+    "link": "/projects.html#proj-raojee"
+  },
+  {
+    "title": "EcoSortNet FYP2：89.5% 准确率与 670ms 延迟",
+    "slug": "ecosortnet-fyp2-sensor-fusion-results",
+    "tags": [
+      "EcoSortNet",
+      "Raspberry Pi 5",
+      "MobileNetV2",
+      "Kimi K2.6"
+    ],
+    "excerpt": "200 次实测投递完整复盘：通过多传感器融合与 Moonshot Kimi K2.6 兜底将纯视觉 74.5% 提升至 89.5%，边缘延迟 670ms，并经受 500 次重物投递零欠压重启考验。",
+    "readTime": 9,
+    "year": 2026,
+    "publishedAt": "2026-06-18T10:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
+  },
+  {
+    "title": "WBLE 巡检助手：四级 LLM 降级链与 DPAPI",
+    "slug": "utar-wble-agent-llm-fallback",
+    "tags": [
+      "PyQt6",
+      "Playwright",
+      "DPAPI",
+      "AI Agents"
+    ],
+    "excerpt": "拆解 WBLE Auto-Agent v2.0.0 工程实践：多学院独立 Playwright 会话、#middle-column DOM 差分、DPAPI 密钥加密及 GitHub Models → Groq → Gemini → Kimi 四级容错链。",
+    "readTime": 6,
+    "year": 2026,
+    "publishedAt": "2026-08-29T10:00:00Z",
+    "link": "https://github.com/xuehao014321/Wble_agent"
+  },
+  {
+    "title": "14 天手写 Agentic AI：StateGraph 与 MCP",
+    "slug": "learning-agent-14-day-lab",
+    "tags": [
+      "StateGraph",
+      "MCP",
+      "多智能体",
+      "Python"
+    ],
+    "excerpt": "从零在 Python 3.12 实现 HITL 审批闸门、MCP 标准工具服务、可观测追踪器、StateGraph 检查点时间回溯、多智能体辩论及全自动软件工厂流水线。",
+    "readTime": 9,
+    "year": 2026,
+    "publishedAt": "2026-10-25T10:00:00Z",
+    "link": "/projects.html#proj-learning-agent"
+  },
+  {
+    "title": "SQLite 物理多租户隔离与防幻觉账单解析",
+    "slug": "atom-sqlite-multitenant-bill-parser",
+    "tags": [
+      "Node.js",
+      "Express 5",
+      "SQLite3",
+      "DeepSeek"
+    ],
+    "excerpt": "深入 Atom Workbench 架构：基于 AsyncLocalStorage 与透明 db Proxy 实现物理多租户隔离，结合规则优先与 DeepSeek 原文逐字校验，离线通过 124/124 项断言测试。",
+    "readTime": 8,
+    "year": 2026,
+    "publishedAt": "2026-11-05T10:00:00Z",
+    "link": "https://github.com/xuehao014321/atom_workbench"
+  },
+  {
+    "title": "LiDAR 变长帧解析与 UDP 84% 丢包归零实验",
+    "slug": "lidar-udp-packet-drop-labs",
+    "tags": [
+      "C++",
+      "UDP Socket",
+      "LiDAR",
+      "FAE 实验"
+    ],
+    "excerpt": "复现大小端错位、0xAA 0x55 粘包断帧与阻塞消费引发的传感器流丢包，并通过 C++ 滑动窗口校验解析器与 SO_RCVBUF + 异步队列将丢包率从 84% 降至 0%。",
+    "readTime": 7,
+    "year": 2026,
+    "publishedAt": "2026-11-12T10:00:00Z",
+    "link": "/projects.html#proj-fae-bootcamp"
+  },
+  {
+    "title": "DeskPet 复盘：Win32 状态机与双档商业打包",
+    "slug": "deskpet-pyqt5-commercial-postmortem",
+    "tags": [
+      "PyQt5",
+      "faster-whisper",
+      "PyInstaller",
+      "产品复盘"
+    ],
+    "excerpt": "从工程与产品双视角复盘 DeskPet：模块化 Win32 窗口吸附状态机、泛洪抠图基线精灵流、faster-whisper 语音桥接，以及 35–50MB 双档 LZMA2 打包实践。",
+    "readTime": 5,
+    "year": 2026,
+    "publishedAt": "2026-11-15T10:00:00Z",
+    "link": "https://github.com/xuehao014321/DeskPet"
+  }
+]

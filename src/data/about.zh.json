@@ -1,0 +1,135 @@
+[
+  {
+    "title": "薛皓 (Xue Hao) — 软硬件系统与 AI 工程师",
+    "section": "bio",
+    "tag": "个人简介 · 2026",
+    "subtitle": "UTAR 通信与网络荣誉学士已毕业 · 新加坡 NTU 通信工程硕士（2027 级）",
+    "description": [
+      "毕业于马来西亚拉曼大学（UTAR）通信与网络荣誉学士项目（B.I.T. (Hons)，2023.10 – 2026.10，CGPA 3.37 / 4.00），已获新加坡南洋理工大学（NTU）通信工程硕士录取（2027 年 1 月入学）。",
+      "专注于打通嵌入式硬件接口、全栈工程系统与多模型 Agentic AI 工作流，主攻具身智能、机器人、激光雷达/传感器及汽车电子领域的售前 Design-In FAE、前线部署工程师（FDE）及机器人解决方案工程师方向。"
+    ],
+    "links": [
+      {
+        "title": "项目列表",
+        "url": "/projects.html",
+        "isPrimary": true
+      },
+      {
+        "title": "GitHub",
+        "url": "https://github.com/xuehao014321",
+        "isPrimary": false
+      },
+      {
+        "title": "联系我",
+        "url": "#about-contact",
+        "isPrimary": false
+      }
+    ],
+    "orderNumber": 1
+  },
+  {
+    "title": "上海绕迹科技有限公司",
+    "section": "bio",
+    "tag": "实习经历 · 2025.10 – 2026.01",
+    "subtitle": "软件开发与技术交付实习生 · 上海",
+    "description": [
+      "负责将公司 Web 端收银及会员管理系统打包交付至海康威视安卓消费机（HEOP 平台）：完成 .pk8/.pem 到 .jks 平台签名证书转换、HikSDK 集成，通过 WebViewFactory 反射 hookWebView() 绕过系统特权级 APK 的 WebView 限制，配合 adb 真机排错并编写《用户手册》赴七宝古镇现场向商户宣讲培训。",
+      "主导并参与多项售前客户 PoC 快速交付，包括大零号湾集团微信小程序交互 Demo（交付甲方用于内部汇报）、基于 Flask 与 Blender 3D 建模的景区区域人流密度可视化原型，以及用于 BD 拓客的 Python 正则/JSON 数据清洗流水线。"
+    ],
+    "orderNumber": 2
+  },
+  {
+    "title": "新加坡南洋理工大学（NTU）",
+    "section": "edu",
+    "tag": "硕士录取 · 2027 年 1 月入学",
+    "subtitle": "通信工程硕士（M.Sc.）· 电气与电子工程学院 EEE (CE254)",
+    "description": [
+      "录取至 AY2026/2027 第二学期（2027 年 1 月 11 日正式开课，预计 2028 年 1 月毕业）。",
+      "规划修读计算机控制网络（CAN 与工业控制网）、计算机网络、图像分析与模式识别，以及信号处理与机器学习（SPML / CCA）方向选修课。"
+    ],
+    "stats": [
+      {
+        "value": "2027.01",
+        "label": "入学时间"
+      },
+      {
+        "value": "2028.01",
+        "label": "预计毕业"
+      },
+      {
+        "value": "CE254",
+        "label": "EEE 项目代码"
+      }
+    ],
+    "orderNumber": 1
+  },
+  {
+    "title": "马来西亚拉曼大学（UTAR）",
+    "section": "edu",
+    "tag": "已毕业 · 2023.10 – 2026.10",
+    "subtitle": "信息系统（通信与网络）荣誉学士 · B.I.T. (Hons)",
+    "description": [
+      "全英文授课荣誉学士毕业，获二等一荣誉学位（Upper Second Class Honours，CGPA 3.37 / 4.00）。",
+      "毕业设计 EcoSortNet（FYP2）在 Raspberry Pi 5 上融合多模态传感器、MobileNetV2 边缘推理与 Moonshot Kimi K2.6 云端兜底，在 200 次实测投递中达到 89.5% 分类准确率与 670ms 平均边缘延迟。"
+    ],
+    "stats": [
+      {
+        "value": "3.37",
+        "label": "CGPA / 4.00"
+      },
+      {
+        "value": "二等一荣誉",
+        "label": "荣誉等级"
+      },
+      {
+        "value": "89.5%",
+        "label": "FYP2 准确率"
+      }
+    ],
+    "orderNumber": 2
+  },
+  {
+    "title": "TRIZ 一级认证（Level-1）",
+    "section": "edu",
+    "tag": "专业认证",
+    "subtitle": "系统化创新与工程矛盾分析",
+    "description": [
+      "获得 TRIZ Level-1 认证，掌握结构化发明问题解决理论、物理矛盾拆解与根因权衡方法，并应用于软硬件系统架构设计。"
+    ],
+    "orderNumber": 3
+  },
+  {
+    "title": "USM Varsity Hackathon 2026",
+    "section": "edu",
+    "tag": "黑客松 · 2026",
+    "subtitle": "VHACK_TrustGuard-AI",
+    "description": [
+      "参加马来西亚理科大学 USM Varsity Hackathon 2026，协作开发 VHACK_TrustGuard-AI，在限时赛程下完成 AI 原型设计与端到端系统集成。"
+    ],
+    "orderNumber": 4
+  },
+  {
+    "title": "实战工程与落地技术栈",
+    "section": "skills",
+    "tag": "已验证 · 实战落地",
+    "subtitle": "在真实硬件原型、桌面发行程序与全栈 Web 系统中完成编码、排障与交付",
+    "description": [
+      "<strong>硬件与嵌入式接口：</strong>Raspberry Pi 5（/dev/gpiochip4、lgpio）、I2C（0x29 / 0x39）、UART、PWM（MG996R / SG90）、24V / 5V / 3.3V 电源域隔离与 1000µF / 2200µF 去耦、分压网络与 DST-1R2P-N / PC817 光耦隔离、Android HEOP 平台签名与 adb 调试。",
+      "<strong>编程语言与全栈系统：</strong>Python、C / C++、Node.js / Express 5、SQLite3、PyQt5 / PyQt6、Playwright、Three.js / Vite / OGL / Lenis、Flask、Blender。",
+      "<strong>AI 与 Agentic 工作流：</strong>PyTorch MobileNetV2 边缘推理、多 LLM 编排与自动降级链（GitHub Models、Groq、Google Gemini、Moonshot Kimi、DeepSeek）、自研 StateGraph 检查点、规则优先 + 原文逐字校验。"
+    ],
+    "orderNumber": 1
+  },
+  {
+    "title": "理论学习与实验室仿真基础",
+    "section": "skills",
+    "tag": "实验 / 概念 · 非生产",
+    "subtitle": "通过课程学习与 C++ / Python 本地实验环境掌握的通信总线与诊断原理",
+    "description": [
+      "<strong>总线、电源与 MCU 规范：</strong>SPI 四线全双工推挽通信、CAN / RS485 差分总线与 120Ω / 60Ω 终端匹配、Buck + LDO 纹波滤波、续流二极管保护、12-bit ADC 与 RC 抗混叠滤波、C 语言 volatile 与 ISR 中断规则。",
+      "<strong>Linux 网络诊断实验：</strong>在本地 Socket 压测实验中验证 Linux UDP 丢包排查链路（tcpdump、ethtool、netstat、SO_RCVBUF 缓冲区调优、生产者-消费者多线程解耦）。",
+      "<strong>机器人中间件（概念学习 / 未用于量产机器人）：</strong>理解 ROS2 核心架构概念（Topic、Service、DDS、TF、rviz2、ros2 bag），目前处于概念学习与工具链研读阶段，尚未部署于量产机器人。"
+    ],
+    "orderNumber": 2
+  }
+]

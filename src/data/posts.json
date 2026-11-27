@@ -11,7 +11,8 @@
     "excerpt": "Practical notes on wiring pull-up resistors, verifying I2C device addresses on Linux buses, and isolating voltage domains before connecting industrial sensors to 3.3V SBC pins.",
     "readTime": 5,
     "year": 2023,
-    "publishedAt": "2023-10-15T09:00:00Z"
+    "publishedAt": "2023-10-15T09:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
   },
   {
     "title": "Writing Non-Blocking Python Sensor Polling Loops on Raspberry Pi",
@@ -25,7 +26,8 @@
     "excerpt": "Comparing naive sequential GPIO/I2C polling against decoupled worker threads and timestamped queues so fast transient sensor pulses are never dropped during slower compute tasks.",
     "readTime": 6,
     "year": 2023,
-    "publishedAt": "2023-12-08T09:00:00Z"
+    "publishedAt": "2023-12-08T09:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
   },
   {
     "title": "Fusing VL53L0X ToF, Inductive & Capacitive Probes Against Specular Glare",
@@ -39,7 +41,8 @@
     "excerpt": "Why single-modality RGB classifiers confuse clear PET plastic with glass under overhead LEDs, and how 24V opto-isolated capacitive and 5V inductive probes enforce physical material constraints.",
     "readTime": 7,
     "year": 2024,
-    "publishedAt": "2024-06-20T09:00:00Z"
+    "publishedAt": "2024-06-20T09:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
   },
   {
     "title": "Rolling FIFO Buffers & Background Subtraction for Gravity-Fed Chutes",
@@ -53,7 +56,8 @@
     "excerpt": "Aligning upper chute sensor spikes with lower CSI camera frames using a 50ms/2.0s rolling cache window and running background differential triggers (alpha=0.04) to catch transparent items.",
     "readTime": 6,
     "year": 2024,
-    "publishedAt": "2024-11-14T09:00:00Z"
+    "publishedAt": "2024-11-14T09:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
   },
   {
     "title": "Shipping Web POS to Hikvision Android Terminals via HEOP & Reflection Hooks",
@@ -67,7 +71,8 @@
     "excerpt": "Field notes from deploying Web POS apps onto Hikvision Android terminals during my Shanghai Raojee internship: converting .pk8/.pem keys to .jks, hooking WebViewFactory via hookWebView(), commissioning via adb, and training Qibao Old Town merchants.",
     "readTime": 6,
     "year": 2025,
-    "publishedAt": "2025-12-20T09:00:00Z"
+    "publishedAt": "2025-12-20T09:00:00Z",
+    "link": "/projects.html#proj-raojee"
   },
   {
     "title": "EcoSortNet FYP2: 89.5% Accuracy & 670ms Edge Latency with MobileNetV2 + Kimi K2.6",
@@ -81,7 +86,8 @@
     "excerpt": "Full evaluation of EcoSortNet across 200 physical drops: lifting vision-only accuracy from 74.5% to 89.5% via sensor fusion + Moonshot Kimi K2.6 fallback, achieving 670ms edge latency, and surviving 500 heavy drops with zero brownouts.",
     "readTime": 9,
     "year": 2026,
-    "publishedAt": "2026-06-18T10:00:00Z"
+    "publishedAt": "2026-06-18T10:00:00Z",
+    "link": "/projects.html#proj-ecosortnet"
   },
   {
     "title": "4-Tier LLM Fallback Chains & DPAPI-Hardened Desktop Agents for UTAR WBLE",
@@ -110,7 +116,8 @@
     "excerpt": "From scratch in Python 3.12: implementing HITL gates, MCP tool servers, observability tracers, StateGraph checkpoint time-travel, multi-agent debate, and an autonomous software factory pipeline.",
     "readTime": 9,
     "year": 2026,
-    "publishedAt": "2026-10-25T10:00:00Z"
+    "publishedAt": "2026-10-25T10:00:00Z",
+    "link": "/projects.html#proj-learning-agent"
   },
   {
     "title": "Physical Multi-Tenant SQLite Isolation & Anti-Hallucination Bill Ingestion",
@@ -139,7 +146,8 @@
     "excerpt": "How endianness mismatches, sticky/fragmented 0xAA 0x55 frames, and slow inline consumers break sensor streams — and how a C++ sliding-window checksum parser plus SO_RCVBUF and producer-consumer decoupling dropped UDP lab loss from 84% to 0%.",
     "readTime": 7,
     "year": 2026,
-    "publishedAt": "2026-11-12T10:00:00Z"
+    "publishedAt": "2026-11-12T10:00:00Z",
+    "link": "/projects.html#proj-fae-bootcamp"
   },
   {
     "title": "DeskPet Post-Mortem: PyQt5 Win32 State Machines & Commercial Packaging",

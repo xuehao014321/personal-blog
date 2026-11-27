@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Atom Workbench dark obsidian PWA dashboard mockup">
+  <defs>
+    <pattern id="grid-atom" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="#0B0B0E"/>
+  <rect width="800" height="500" fill="url(#grid-atom)"/>
+
+  <!-- App Shell Frame -->
+  <rect x="28" y="24" width="744" height="452" rx="14" fill="#121215" stroke="#2B2B34"/>
+  <line x1="28" y1="68" x2="772" y2="68" stroke="#24242C"/>
+
+  <!-- Window Controls & Title -->
+  <circle cx="52" cy="46" r="5" fill="#3F3F46"/>
+  <circle cx="70" cy="46" r="5" fill="#3F3F46"/>
+  <circle cx="88" cy="46" r="5" fill="#3F3F46"/>
+  <text x="112" y="51" fill="#F2F2F5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600">日常集 · ATOM LAB</text>
+
+  <rect x="546" y="33" width="206" height="26" rx="13" fill="#11221B" stroke="#34D399" stroke-opacity="0.5"/>
+  <circle cx="562" cy="46" r="4" fill="#34D399"/>
+  <text x="574" y="50" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600">124/124 ASSERTIONS PASS</text>
+
+  <!-- Architecture Telemetry Strip -->
+  <rect x="48" y="84" width="322" height="32" rx="8" fill="#161D24" stroke="#38BDF8" stroke-opacity="0.45"/>
+  <text x="64" y="104" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600">AsyncLocalStorage · 9 SQLite Tables</text>
+
+  <rect x="382" y="84" width="194" height="32" rx="8" fill="#18181D" stroke="#2D2D36"/>
+  <text x="479" y="104" text-anchor="middle" fill="#D1D1D6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Express 5 · PM2 VPS</text>
+
+  <rect x="588" y="84" width="164" height="32" rx="8" fill="#18181D" stroke="#2D2D36"/>
+  <text x="670" y="104" text-anchor="middle" fill="#D1D1D6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">PWA Offline Ready</text>
+
+  <!-- Left Panel: Bill Parser & Ledger -->
+  <rect x="48" y="132" width="406" height="324" rx="12" fill="#0F0F13" stroke="#26262F"/>
+  <text x="66" y="158" fill="#F2F2F5" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Rule-First + DeepSeek Vision Bill Parser</text>
+  <rect x="318" y="141" width="120" height="24" rx="12" fill="#11221B" stroke="#34D399" stroke-opacity="0.5"/>
+  <text x="378" y="157" text-anchor="middle" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Verbatim OK</text>
+
+  <!-- Pipeline Pills -->
+  <rect x="66" y="176" width="110" height="30" rx="6" fill="#18181D" stroke="#2D2D36"/>
+  <text x="121" y="195" text-anchor="middle" fill="#D1D1D6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">WeChat/Alipay</text>
+  <text x="184" y="195" fill="#A1A1AA" font-family="Inter, system-ui, sans-serif" font-size="13">→</text>
+  <rect x="200" y="176" width="96" height="30" rx="6" fill="#18181D" stroke="#2D2D36"/>
+  <text x="248" y="195" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Rule First</text>
+  <text x="304" y="195" fill="#A1A1AA" font-family="Inter, system-ui, sans-serif" font-size="13">→</text>
+  <rect x="320" y="176" width="118" height="30" rx="6" fill="#18181D" stroke="#2D2D36"/>
+  <text x="379" y="195" text-anchor="middle" fill="#F59E0B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">DeepSeek AI</text>
+
+  <!-- Ledger Items -->
+  <rect x="66" y="222" width="372" height="58" rx="8" fill="#16161C" stroke="#26262F"/>
+  <text x="82" y="245" fill="#F2F2F5" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600">Kopitiam · TNG Notification</text>
+  <text x="82" y="265" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">parse_method: rule · source match</text>
+  <text x="422" y="255" text-anchor="end" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600">-MYR 18.60</text>
+
+  <rect x="66" y="292" width="372" height="58" rx="8" fill="#16161C" stroke="#26262F"/>
+  <text x="82" y="315" fill="#F2F2F5" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600">Alipay Statement · IMAP ZIP</text>
+  <text x="82" y="335" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">auto-unlocked · deduplicated</text>
+  <text x="422" y="325" text-anchor="end" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600">42 Rows</text>
+
+  <rect x="66" y="362" width="372" height="76" rx="8" fill="#16161C" stroke="#26262F"/>
+  <text x="82" y="385" fill="#F2F2F5" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600">Anti-Hallucination Guard</text>
+  <text x="82" y="405" fill="#A1A1AA" font-family="Inter, system-ui, sans-serif" font-size="12">Verifies amount &amp; currency snippets verbatim</text>
+  <text x="82" y="423" fill="#A1A1AA" font-family="Inter, system-ui, sans-serif" font-size="12">before committing; ambiguous items → review.</text>
+
+  <!-- Right Column: Calorie & Habits -->
+  <rect x="472" y="132" width="280" height="156" rx="12" fill="#0F0F13" stroke="#26262F"/>
+  <text x="490" y="158" fill="#F2F2F5" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Multimodal Calorie Module</text>
+
+  <text x="490" y="186" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Protein Target</text>
+  <text x="734" y="186" text-anchor="end" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">82%</text>
+  <rect x="490" y="194" width="244" height="10" rx="5" fill="#1E1E24"/>
+  <rect x="490" y="194" width="200" height="10" rx="5" fill="#38BDF8"/>
+
+  <text x="490" y="226" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Daily Energy Budget</text>
+  <text x="734" y="226" text-anchor="end" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">71%</text>
+  <rect x="490" y="234" width="244" height="10" rx="5" fill="#1E1E24"/>
+  <rect x="490" y="234" width="174" height="10" rx="5" fill="#34D399"/>
+
+  <text x="490" y="272" fill="#A1A1AA" font-family="Inter, system-ui, sans-serif" font-size="12">Vision meal scan + voice log intake</text>
+
+  <!-- Bottom Right: Habits & Sync -->
+  <rect x="472" y="304" width="280" height="152" rx="12" fill="#0F0F13" stroke="#26262F"/>
+  <text x="490" y="330" fill="#F2F2F5" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600">Habits · Calendar · Mobile</text>
+
+  <!-- 7-day habit circles -->
+  <circle cx="504" cy="358" r="10" fill="#34D399"/>
+  <circle cx="536" cy="358" r="10" fill="#34D399"/>
+  <circle cx="568" cy="358" r="10" fill="#34D399"/>
+  <circle cx="600" cy="358" r="10" fill="#34D399"/>
+  <circle cx="632" cy="358" r="10" fill="#38BDF8"/>
+  <circle cx="664" cy="358" r="10" fill="#27272E"/>
+  <circle cx="696" cy="358" r="10" fill="#27272E"/>
+
+  <rect x="490" y="384" width="244" height="26" rx="6" fill="#18181D" stroke="#2D2D36"/>
+  <text x="502" y="401" fill="#D1D1D6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">/api/calendar.ics · Lunar Feed</text>
+
+  <rect x="490" y="418" width="244" height="26" rx="6" fill="#18181D" stroke="#2D2D36"/>
+  <text x="502" y="435" fill="#D1D1D6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">iOS Shortcuts &amp; Scriptable</text>
+</svg>

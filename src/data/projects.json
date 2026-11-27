@@ -1,8 +1,24 @@
 [
   {
+    "id": "proj-ecosortnet",
     "title": "EcoSortNet — Hierarchical Multi-Modal Sensor Fusion Waste Sorting System",
     "projectNumber": "01 · Featured Project",
     "category": "HW",
+    "featured": true,
+    "metrics": [
+      {
+        "value": "89.5%",
+        "label": "Classification Accuracy (n=200)"
+      },
+      {
+        "value": "670 ms",
+        "label": "Avg Edge Latency"
+      },
+      {
+        "value": "500 Drops",
+        "label": "Zero Brownouts"
+      }
+    ],
     "tags": [
       "Raspberry Pi 5",
       "VL53L0X / AS7341",
@@ -22,6 +38,7 @@
     ]
   },
   {
+    "id": "proj-fae-bootcamp",
     "title": "FAE Bootcamp Technical Labs",
     "projectNumber": "02",
     "category": "HW",
@@ -44,6 +61,7 @@
     ]
   },
   {
+    "id": "proj-atom-workbench",
     "title": "Atom Workbench (日常集 · ATOM LAB)",
     "projectNumber": "03",
     "category": "FS",
@@ -67,6 +85,7 @@
     "githubLink": "https://github.com/xuehao014321/atom_workbench"
   },
   {
+    "id": "proj-3d-blog",
     "title": "3D Personal Tech Blog & Portfolio",
     "projectNumber": "04",
     "category": "FS",
@@ -91,6 +110,7 @@
     "demoLink": "https://personal-blog.xuehao014321.workers.dev/"
   },
   {
+    "id": "proj-raojee",
     "title": "Shanghai Raojee Industrial Delivery & PoCs",
     "projectNumber": "05",
     "category": "FS",
@@ -113,6 +133,7 @@
     ]
   },
   {
+    "id": "proj-my-life-os",
     "title": "My_Life_OS & NTU Onboarding Handbook",
     "projectNumber": "06",
     "category": "FS",
@@ -133,6 +154,7 @@
     ]
   },
   {
+    "id": "proj-wble-agent",
     "title": "UTAR WBLE Auto-Agent (v2.0.0)",
     "projectNumber": "07",
     "category": "AI",
@@ -156,6 +178,7 @@
     "githubLink": "https://github.com/xuehao014321/Wble_agent"
   },
   {
+    "id": "proj-deskpet",
     "title": "DeskPet (桌面电子手办)",
     "projectNumber": "08",
     "category": "AI",
@@ -179,6 +202,7 @@
     "githubLink": "https://github.com/xuehao014321/DeskPet"
   },
   {
+    "id": "proj-learning-agent",
     "title": "Learning-Agent (14-Day Agentic AI Lab)",
     "projectNumber": "09",
     "category": "AI",

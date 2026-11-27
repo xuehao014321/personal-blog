@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
-  <body class="page-dark">
+  <body class="page-dark" data-page="about">
     <div class="noise"></div>
     <div class="cursor-dot"></div>
     <div class="cursor-outline"></div>
@@ -43,28 +43,42 @@
     </div>
   </a>
 
-  <div id="bubble-menu-container"></div>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <a href="/" class="top-nav-link" data-i18n="nav.home">Home</a>
+    <a href="/#timeline-view" class="top-nav-link" data-i18n="nav.blog">Blog</a>
+    <a href="/projects.html" class="top-nav-link" data-i18n="nav.projects">Projects</a>
+    <a href="/about.html" class="top-nav-link active" aria-current="page" data-i18n="nav.about">About</a>
+    <span class="top-nav-divider" aria-hidden="true"></span>
+    <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language">中文</button>
+  </nav>
 
   <main>
+      <div class="page-hero dark-theme">
+        <div class="page-hero-inner">
+          <h1 class="page-title" data-i18n="about.title">About</h1>
+          <p class="page-subtitle" data-i18n="about.subtitle">Hardware-software systems &amp; AI engineer — UTAR B.I.T. (Hons) graduate, incoming M.Sc. at NTU Singapore.</p>
+        </div>
+      </div>
+
       <section class="projects-container dark-theme">
 
         <aside class="sticky-sidebar">
           <ul class="nav-dots">
             <li class="nav-item active" data-target="about-bio">
               <div class="nav-indicator"><span class="icon">Me</span></div>
-              <span class="nav-label">Bio</span>
+              <span class="nav-label" data-i18n="about.nav.bio">Bio</span>
             </li>
             <li class="nav-item" data-target="about-edu">
               <div class="nav-indicator"><span class="icon">Edu</span></div>
-              <span class="nav-label">Education</span>
+              <span class="nav-label" data-i18n="about.nav.edu">Education</span>
             </li>
             <li class="nav-item" data-target="about-skills">
               <div class="nav-indicator"><span class="icon">Sk</span></div>
-              <span class="nav-label">Skills</span>
+              <span class="nav-label" data-i18n="about.nav.skills">Skills</span>
             </li>
             <li class="nav-item" data-target="about-contact">
               <div class="nav-indicator"><span class="icon">Hi</span></div>
-              <span class="nav-label">Contact</span>
+              <span class="nav-label" data-i18n="about.nav.contact">Contact</span>
             </li>
           </ul>
         </aside>
@@ -72,55 +86,52 @@
         <div class="scroll-content">
 
           <!-- Bio -->
-                    <!-- Bio -->
           <article id="about-bio" class="content-section">
             <div class="section-header">
               <span class="section-badge">Me</span>
-              <h2>Who I am</h2>
+              <h2 data-i18n="about.sec.bio">Who I am</h2>
             </div>
             <div class="about-container" id="about-bio-container"></div>
           </article>
 
           <!-- Education -->
-                    <!-- Education -->
           <article id="about-edu" class="content-section">
             <div class="section-header">
               <span class="section-badge">Edu</span>
-              <h2>Education & Achievements</h2>
+              <h2 data-i18n="about.sec.edu">Education &amp; Achievements</h2>
             </div>
-            <div class="about-container" id="about-edu-container"></div>
+            <div class="about-container about-grid-2" id="about-edu-container"></div>
           </article>
 
           <!-- Skills -->
-                    <!-- Skills -->
           <article id="about-skills" class="content-section">
             <div class="section-header">
               <span class="section-badge">Sk</span>
-              <h2>Skills & Tech Stack</h2>
+              <h2 data-i18n="about.sec.skills">Skills &amp; Tech Stack</h2>
             </div>
-            <div class="about-container" id="about-skills-container"></div>
+            <div class="about-container about-grid-2" id="about-skills-container"></div>
           </article>
 
           <!-- Contact -->
           <article id="about-contact" class="content-section">
             <div class="section-header">
               <span class="section-badge">Hi</span>
-              <h2>Say Hello</h2>
+              <h2 data-i18n="about.sec.contact">Say Hello</h2>
             </div>
 
             <div class="bento-item gs_reveal">
-              <span class="tag">Open to Pre-Sales FAE · FDE · Robotics Solutions Roles · 2026–2027</span>
+              <span class="tag" data-i18n="about.contact.tag">Open to Pre-Sales FAE · FDE · Robotics Solutions Roles · 2026–2027</span>
               <div>
-                <h3>Let's connect</h3>
-                <p>Currently based in Shanghai and transitioning to Singapore in January 2027 for my M.Sc. in Communications Engineering at NTU (School of EEE). Having completed my B.I.T. (Hons) in Communications &amp; Networking at UTAR (CGPA 3.37) and interned at Shanghai Raojee Technology, I'm focused on Pre-sales Design-In FAE, Forward Deployed Engineer (FDE), and Robotics Solutions roles in embodied AI, robotics, LiDAR/sensors, and automotive electronics.</p>
-                <p style="margin-top: 1rem;">My hands-on work spans rapid client PoC delivery, low-level protocol debugging (I2C/UART/PWM, C++ LiDAR packet parsing, UDP drop diagnostics), full-stack Node.js/SQLite tools, and multi-LLM agentic AI pipelines. Feel free to reach out if you're building or hiring in these spaces.</p>
+                <h3 data-i18n="about.contact.title">Let's connect</h3>
+                <p data-i18n="about.contact.p1">Currently based in Shanghai and transitioning to Singapore in January 2027 for my M.Sc. in Communications Engineering at NTU (School of EEE). Having completed my B.I.T. (Hons) in Communications &amp; Networking at UTAR (CGPA 3.37) and interned at Shanghai Raojee Technology, I'm focused on Pre-sales Design-In FAE, Forward Deployed Engineer (FDE), and Robotics Solutions roles in embodied AI, robotics, LiDAR/sensors, and automotive electronics.</p>
+                <p style="margin-top: 1rem;" data-i18n="about.contact.p2">My hands-on work spans rapid client PoC delivery, low-level protocol debugging (I2C/UART/PWM, C++ LiDAR packet parsing, UDP drop diagnostics), full-stack Node.js/SQLite tools, and multi-LLM agentic AI pipelines. Feel free to reach out if you're building or hiring in these spaces.</p>
               </div>
               <div class="card-links">
-                <a href="mailto:xuehao014321@gmail.com" class="card-link card-link--primary">Email (Gmail) ↗</a>
-                <a href="mailto:1454068821@qq.com" class="card-link">QQ Mail ↗</a>
-                <a href="mailto:XU0011AO@e.ntu.edu.sg" class="card-link">NTU Email ↗</a>
-                <a href="https://github.com/xuehao014321" class="card-link" target="_blank" rel="noopener">GitHub ↗</a>
-                <a href="/projects.html" class="card-link">Projects ↗</a>
+                <a href="mailto:xuehao014321@gmail.com" class="card-link card-link--primary" data-i18n="about.contact.gmail">Email (Gmail) ↗</a>
+                <a href="mailto:1454068821@qq.com" class="card-link" data-i18n="about.contact.qq">QQ Mail ↗</a>
+                <a href="mailto:XU0011AO@e.ntu.edu.sg" class="card-link" data-i18n="about.contact.ntu">NTU Email ↗</a>
+                <a href="https://github.com/xuehao014321" class="card-link" target="_blank" rel="noopener noreferrer" data-i18n="about.contact.github">GitHub ↗</a>
+                <a href="/projects.html" class="card-link" data-i18n="about.contact.projects">Projects →</a>
               </div>
             </div>
           </article>
@@ -128,11 +139,19 @@
         </div>
       </section>
 
-      <footer style="padding: 10rem 0; text-align: center; color: var(--text-secondary); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--bg-dark);">
-        <span class="gs_reveal">
-          <a href="/" style="color: inherit; text-decoration: underline; text-underline-offset: 4px;">← Back Home</a>
-          &nbsp;&middot;&nbsp; Xue Hao &middot; UTAR &rarr; NTU Singapore &middot; 2026
-        </span>
+      <footer class="site-footer">
+        <div class="site-footer-inner">
+          <nav class="site-footer-nav" aria-label="Footer navigation">
+            <a href="/" data-i18n="nav.home">Home</a>
+            <span class="footer-sep" aria-hidden="true">&middot;</span>
+            <a href="/#timeline-view" data-i18n="nav.blog">Blog</a>
+            <span class="footer-sep" aria-hidden="true">&middot;</span>
+            <a href="/projects.html" data-i18n="nav.projects">Projects</a>
+            <span class="footer-sep" aria-hidden="true">&middot;</span>
+            <a href="/about.html" data-i18n="nav.about">About</a>
+          </nav>
+          <p class="site-footer-meta" data-i18n="footer.meta">Xue Hao &middot; UTAR &rarr; NTU Singapore &middot; 2026</p>
+        </div>
       </footer>
     </main>
 

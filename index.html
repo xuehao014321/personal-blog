@@ -79,7 +79,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 
-<body>
+<body data-page="home">
   <canvas id="webgl-canvas"></canvas>
   <div class="noise"></div>
   <div class="cursor-dot"></div>
@@ -108,7 +108,14 @@
     </div>
   </a>
 
-  <div id="bubble-menu-container" style="position: relative; z-index: 999999;"></div>
+  <nav class="top-nav top-nav--blend" aria-label="Primary navigation">
+    <a href="/" class="top-nav-link active" aria-current="page" data-i18n="nav.home">Home</a>
+    <a href="/#timeline-view" class="top-nav-link" data-i18n="nav.blog">Blog</a>
+    <a href="/projects.html" class="top-nav-link" data-i18n="nav.projects">Projects</a>
+    <a href="/about.html" class="top-nav-link" data-i18n="nav.about">About</a>
+    <span class="top-nav-divider" aria-hidden="true"></span>
+    <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language">中文</button>
+  </nav>
 
   <main>
     <section class="hero light-theme">
@@ -117,24 +124,24 @@
 
         <!-- Scrambled Text (3 Lines, Transparent Background, High Contrast) -->
         <div class="scrambled-text-wrapper">
-          <div class="scramble-line">EMBEDDED SYSTEMS &amp; SENSOR FUSION</div>
-          <div class="scramble-line">PROTOCOL LABS &amp; FULL-STACK AI AGENTS</div>
-          <div class="scramble-line">UTAR B.I.T. (HONS) → NTU M.SC. 2027</div>
+          <div class="scramble-line" data-i18n="hero.line1">EMBEDDED SYSTEMS &amp; SENSOR FUSION</div>
+          <div class="scramble-line" data-i18n="hero.line2">PROTOCOL LABS &amp; FULL-STACK AI AGENTS</div>
+          <div class="scramble-line" data-i18n="hero.line3">UTAR B.I.T. (HONS) → NTU M.SC. 2027</div>
         </div>
 
         <!-- Glitch Text positioned to block the eyes (precisely adjusted with absolute positioning) -->
         <div class="glitch"
           style="position: absolute; top: 42%; left: 49%; transform: translate(-50%, -50%); font-size: clamp(3rem, 10vw, 8rem); letter-spacing: -0.05em; pointer-events: auto;"
-          data-text="Xue Hao">Xue Hao</div>
+          data-text="Xue Hao" data-i18n="hero.name" data-i18n-data-text="hero.name">Xue Hao</div>
           
         <div class="button-wrapper" style="position: absolute; top: 65%; left: 50%; transform: translateX(-50%); pointer-events: auto; z-index: 20;">
           <button class="spiderverse-button">
-            <div class="glitch-text">
+            <div class="glitch-text" data-i18n="hero.cta">
               DISCOVER MY WORK
             </div>
             <div class="glitch-layers">
-              <div class="glitch-layer layer-1">DISCOVER MY WORK</div>
-              <div class="glitch-layer layer-2">DISCOVER MY WORK</div>
+              <div class="glitch-layer layer-1" data-i18n="hero.cta">DISCOVER MY WORK</div>
+              <div class="glitch-layer layer-2" data-i18n="hero.cta">DISCOVER MY WORK</div>
             </div>
             <div class="noise"></div>
             <div class="glitch-slice"></div>
@@ -162,9 +169,9 @@
       <!-- Stage 1: 2023 Foundation (Left Model, Right Text) -->
       <section class="scene-section layout-right">
         <div class="text-card gs_reveal">
-          <span class="badge">2023 / Foundation</span>
-          <h2 class="title gsap-split">SYSTEM FOUNDATIONS.</h2>
-          <p class="desc gsap-desc">Deep diving into Communications &amp; Networking &amp; Embedded Systems. Building diagnostic toolkits, mastering I2C protocols, and writing Python sensor drivers from scratch.</p>
+          <span class="badge" data-i18n="stage.2023.badge">2023 / Foundation</span>
+          <h2 class="title gsap-split" data-i18n="stage.2023.title">SYSTEM FOUNDATIONS.</h2>
+          <p class="desc gsap-desc" data-i18n="stage.2023.desc">Deep diving into Communications &amp; Networking &amp; Embedded Systems. Building diagnostic toolkits, mastering I2C protocols, and writing Python sensor drivers from scratch.</p>
           <div class="projects-list" id="posts-2023"></div>
         </div>
       </section>
@@ -172,9 +179,9 @@
       <!-- Stage 2: 2024 Sensor Fusion (Right Model, Left Text) -->
       <section class="scene-section layout-left">
         <div class="text-card gs_reveal">
-          <span class="badge">2024 / Sensor Fusion AI</span>
-          <h2 class="title gsap-split">CAPSTONE ALPHA.</h2>
-          <p class="desc gsap-desc">Built EcoSortNet FYP2 capstone on Raspberry Pi 5: fusing VL53L0X ToF, JS01 inductive, LJC18A3 capacitive &amp; AS7341 spectral sensors with MobileNetV2 + Moonshot Kimi K2.6 cloud fallback — achieving 89.5% accuracy (n=200) at 670ms avg edge latency.</p>
+          <span class="badge" data-i18n="stage.2024.badge">2024 / Sensor Fusion AI</span>
+          <h2 class="title gsap-split" data-i18n="stage.2024.title">CAPSTONE ALPHA.</h2>
+          <p class="desc gsap-desc" data-i18n="stage.2024.desc">Built EcoSortNet FYP2 capstone on Raspberry Pi 5: fusing VL53L0X ToF, JS01 inductive, LJC18A3 capacitive &amp; AS7341 spectral sensors with MobileNetV2 + Moonshot Kimi K2.6 cloud fallback — achieving 89.5% accuracy (n=200) at 670ms avg edge latency.</p>
           <div class="projects-list" id="posts-2024"></div>
         </div>
       </section>
@@ -182,9 +189,9 @@
       <!-- Stage 3: 2025 Breakthrough (Left Model, Right Text) -->
       <section class="scene-section layout-right">
         <div class="text-card gs_reveal">
-          <span class="badge">2025 / Industry &amp; Delivery</span>
-          <h2 class="title gsap-split">SHANGHAI FIELD DELIVERY.</h2>
-          <p class="desc gsap-desc">Interned at Shanghai Raojee Technology (2025.10–2026.01): deployed Web POS on Hikvision Android terminals, trained Qibao merchants on-site, and built WeChat Mini Program &amp; Flask + Blender 3D PoCs.</p>
+          <span class="badge" data-i18n="stage.2025.badge">2025 / Industry &amp; Delivery</span>
+          <h2 class="title gsap-split" data-i18n="stage.2025.title">SHANGHAI FIELD DELIVERY.</h2>
+          <p class="desc gsap-desc" data-i18n="stage.2025.desc">Interned at Shanghai Raojee Technology (2025.10–2026.01): deployed Web POS on Hikvision Android terminals, trained Qibao merchants on-site, and built WeChat Mini Program &amp; Flask + Blender 3D PoCs.</p>
           <div class="projects-list" id="posts-2025"></div>
         </div>
       </section>
@@ -192,28 +199,33 @@
       <!-- Stage 4: 2026 Evolution (Right Model, Left Text) -->
       <section class="scene-section layout-left">
         <div class="text-card gs_reveal">
-          <span class="badge">2026 / Systems &amp; NTU Bound</span>
-          <h2 class="title gsap-split">AGENTIC AI &amp; FAE LABS.</h2>
-          <p class="desc gsap-desc">Completed UTAR B.I.T. (Hons) in Communications &amp; Networking (CGPA 3.37). Built Atom Workbench, UTAR WBLE Agent, DeskPet, 14-day Learning-Agent &amp; C++/UDP FAE labs ahead of NTU Singapore M.Sc. (Jan 2027).</p>
+          <span class="badge" data-i18n="stage.2026.badge">2026 / Systems &amp; NTU Bound</span>
+          <h2 class="title gsap-split" data-i18n="stage.2026.title">AGENTIC AI &amp; FAE LABS.</h2>
+          <p class="desc gsap-desc" data-i18n="stage.2026.desc">Completed UTAR B.I.T. (Hons) in Communications &amp; Networking (CGPA 3.37). Built Atom Workbench, UTAR WBLE Agent, DeskPet, 14-day Learning-Agent &amp; C++/UDP FAE labs ahead of NTU Singapore M.Sc. (Jan 2027).</p>
           <div class="projects-list" id="posts-2026"></div>
         </div>
       </section>
 
       <!-- Bottom Spacer for the 4th Stage (Back view) -->
       <div style="height: 40vh; display: flex; align-items: center; justify-content: center; pointer-events: none;">
-         <h2 style="color: rgba(255,255,255,0.15); font-weight: 800; font-size: clamp(2rem, 5vw, 4rem); letter-spacing: 0.2em;">THE FUTURE</h2>
+         <h2 style="color: rgba(255,255,255,0.15); font-weight: 800; font-size: clamp(2rem, 5vw, 4rem); letter-spacing: 0.2em;" data-i18n="stage.future">THE FUTURE</h2>
       </div>
 
     </div>
 
-    <footer
-      style="padding: 10rem 0; text-align: center; color: var(--text-secondary); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;">
-      <span class="gs_reveal">Xue Hao &nbsp;&middot;&nbsp; UTAR &rarr; NTU Singapore &nbsp;&middot;&nbsp; 2026 &nbsp;&middot;&nbsp;
-        <a href="/projects.html"
-          style="color: inherit; text-decoration: underline; text-underline-offset: 4px;">Projects</a>
-        &nbsp;&middot;&nbsp;
-        <a href="/about.html" style="color: inherit; text-decoration: underline; text-underline-offset: 4px;">About</a>
-      </span>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <nav class="site-footer-nav" aria-label="Footer navigation">
+          <a href="/" data-i18n="nav.home">Home</a>
+          <span class="footer-sep" aria-hidden="true">&middot;</span>
+          <a href="/#timeline-view" data-i18n="nav.blog">Blog</a>
+          <span class="footer-sep" aria-hidden="true">&middot;</span>
+          <a href="/projects.html" data-i18n="nav.projects">Projects</a>
+          <span class="footer-sep" aria-hidden="true">&middot;</span>
+          <a href="/about.html" data-i18n="nav.about">About</a>
+        </nav>
+        <p class="site-footer-meta" data-i18n="footer.meta">Xue Hao &middot; UTAR &rarr; NTU Singapore &middot; 2026</p>
+      </div>
     </footer>
   </main>
 

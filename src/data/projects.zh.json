@@ -1,0 +1,227 @@
+[
+  {
+    "id": "proj-ecosortnet",
+    "title": "EcoSortNet — 嵌入式多模态传感器融合智能垃圾分拣系统",
+    "projectNumber": "01 · 精选项目",
+    "category": "HW",
+    "featured": true,
+    "metrics": [
+      {
+        "value": "89.5%",
+        "label": "分类准确率 (n=200)"
+      },
+      {
+        "value": "670 ms",
+        "label": "平均边缘延迟"
+      },
+      {
+        "value": "500 次投递",
+        "label": "零欠压重启"
+      }
+    ],
+    "tags": [
+      "Raspberry Pi 5",
+      "VL53L0X / AS7341",
+      "PyTorch MobileNetV2",
+      "Moonshot Kimi K2.6",
+      "Flask SSE"
+    ],
+    "description": [
+      "UTAR 通信与网络荣誉学士 FYP2 毕业设计（指导老师 Dr. Goh Hock Guan，2026 年 6 月）：基于 Raspberry Pi 5 构建桌面级分层分拣系统，集成 5MP CSI 摄像头、VL53L0X ToF 测距触发、JS01 电感探头、LJC18A3 24V 电容传感器（经 DST-1R2P-N 光耦隔离接入 3.3V GPIO）、AS7341 多通道光谱传感器，以及 24V / 5V / 3.3V 三域隔离供电的 SG90 / MG996R 舵机执行机构。",
+      "软件采用五阶段确定性状态机（FSM）、50ms / 2.0s 滚动传感器 FIFO 缓存、本地 MobileNetV2 推理与 Moonshot Kimi K2.6 严格 JSON 云端兜底，并配套 Flask MJPEG / SSE 实时看板。在 200 次实测投递中准确率由纯视觉 74.5% 提升至 89.5%，边缘路径平均延迟 670ms，连续 500 次重物投递零欠压重启，0.35s PWM 切断降低舵机发热超 75%，并引入 SIGINT 拦截防止 I2C 总线锁死。"
+    ],
+    "highlights": [
+      "89.5% 实测准确率（对比纯视觉 74.5%）",
+      "670ms 平均边缘延迟",
+      "500 次重物投递 · 零欠压重启",
+      "Kimi K2.6 按需云端兜底"
+    ]
+  },
+  {
+    "id": "proj-fae-bootcamp",
+    "title": "FAE 工程训练营协议与网络实验室",
+    "projectNumber": "02",
+    "category": "HW",
+    "tags": [
+      "C++",
+      "Python",
+      "UDP Socket",
+      "LiDAR 报文解析",
+      "交互式可视化"
+    ],
+    "description": [
+      "面向 Design-In FAE 与机器人解决方案工程师面试打造的 C++ / Python 底层排障实验库，直击传感器数据帧异常与 Linux 内核 Socket 缓冲瓶颈。",
+      "包含 C++ 激光雷达大小端与 0xAA 0x55 滑动窗口变长校验解析器（varlen_parse.cpp）、通过 SO_RCVBUF 调优与生产者-消费者多线程解耦将 UDP 丢包率从 84% 降至 0% 的压测实验（udp_lidar_sim.py），以及 I2C 与哈希表交互式可视化诊断页。"
+    ],
+    "highlights": [
+      "C++ 0xAA 0x55 滑动窗口解析器",
+      "UDP 丢包率 84% → 0%",
+      "LiDAR 大小端帧解析实验",
+      "I2C 与哈希表交互可视化"
+    ]
+  },
+  {
+    "id": "proj-atom-workbench",
+    "title": "Atom Workbench（日常集 · ATOM LAB）",
+    "projectNumber": "03",
+    "category": "FS",
+    "tags": [
+      "Node.js",
+      "Express 5",
+      "SQLite3",
+      "PWA",
+      "DeepSeek Vision"
+    ],
+    "description": [
+      "基于 Express 5、9 表 SQLite3 数据库与 AsyncLocalStorage 多租户代理隔离构建的全栈个人生活、财务与健身工作台，配套 Vanilla JS PWA 前端及 iOS 快捷指令 / Scriptable 桌面组件。",
+      "集成“正则规则优先 + DeepSeek Vision 兜底 + 原文逐字核对防幻觉”账单解析、IMAP 加密 ZIP 账单自动解压、多模态热量记录与 .ics 日历订阅；全库 17 组测试套件 124/124 断言全部通过，并以 PM2 部署于个人 VPS。"
+    ],
+    "highlights": [
+      "124/124 断言通过（17 组测试）",
+      "AsyncLocalStorage 物理多租户隔离",
+      "防幻觉原文核对账单解析",
+      "IMAP 加密 ZIP 自动解压"
+    ],
+    "githubLink": "https://github.com/xuehao014321/atom_workbench"
+  },
+  {
+    "id": "proj-3d-blog",
+    "title": "3D 个人技术博客与作品集",
+    "projectNumber": "04",
+    "category": "FS",
+    "tags": [
+      "Vite",
+      "Three.js",
+      "GSAP",
+      "OGL",
+      "Lenis"
+    ],
+    "description": [
+      "多页面暗黑玻璃拟态作品集与工程演进时间轴，集成 57.8MB 分片 Three.js GLB 模型加载器、GSAP ScrollTrigger 镜头编排、OGL WebGL 液态元球、Lenis 平滑滚动及 3D OptionWheel 滚轮选择器。",
+      "已重构为零后端静态 JSON 双语数据层，并配备可选的本地 Node.js SQLite 同步脚本，实现高速可靠的边缘静态部署。"
+    ],
+    "highlights": [
+      "Three.js 57.8MB 分片模型加载",
+      "GSAP ScrollTrigger 与 3D 滚轮时间轴",
+      "OGL WebGL 液态元球",
+      "零后端静态 JSON 双语架构"
+    ],
+    "githubLink": "https://github.com/xuehao014321/personal-blog",
+    "demoLink": "https://personal-blog.xuehao014321.workers.dev/"
+  },
+  {
+    "id": "proj-raojee",
+    "title": "上海绕迹科技工业终端交付与售前 PoC",
+    "projectNumber": "05",
+    "category": "FS",
+    "tags": [
+      "Android HEOP",
+      "HikSDK",
+      "微信小程序",
+      "Flask",
+      "Blender"
+    ],
+    "description": [
+      "2025.10 – 2026.01 于上海绕迹科技有限公司担任软件开发与技术交付实习生期间完成的商用终端部署与客户售前原型项目。",
+      "完成海康威视安卓消费机 Web POS / 会员系统接入（.pk8/.pem 转 .jks 签名、HikSDK、WebViewFactory 反射 hookWebView()、adb 调试及七宝古镇现场商户培训），并交付大零号湾微信小程序 PoC 与 Flask + Blender 3D 景区人流密度可视化原型。"
+    ],
+    "highlights": [
+      "海康 HEOP 签名适配与 adb 调试",
+      "WebViewFactory 反射 Hook",
+      "大零号湾微信小程序 PoC",
+      "Flask + Blender 3D 人流密度原型"
+    ]
+  },
+  {
+    "id": "proj-my-life-os",
+    "title": "My_Life_OS 与 NTU 硕士入学全套攻略",
+    "projectNumber": "06",
+    "category": "FS",
+    "tags": [
+      "Markdown 知识库",
+      "Node.js",
+      "SQLite 同步",
+      "系统工程"
+    ],
+    "description": [
+      "跨会话个人战略操作系统，沉淀结构化工程档案、关键决策复盘日志，并通过 sync_from_atom.js 自动同步 Atom Workbench SQLite 中的实时指标。",
+      "配套 10 篇 NTU 通信工程硕士（EEE）入学与科研进组攻略，系统梳理注册流程、课程规划及 MARS / PINE / SAIL 目标实验室方向。"
+    ],
+    "highlights": [
+      "SQLite 自动同步战略知识库",
+      "10 篇 NTU EEE 入学与科研手册",
+      "目标实验室方向对齐"
+    ]
+  },
+  {
+    "id": "proj-wble-agent",
+    "title": "UTAR WBLE 自动巡检助手 (v2.0.0)",
+    "projectNumber": "07",
+    "category": "AI",
+    "tags": [
+      "Python",
+      "PyQt6",
+      "Playwright",
+      "四级 LLM 降级链",
+      "DPAPI"
+    ],
+    "description": [
+      "面向 UTAR eWBLE-KPR 与 WBLE-KPR 教务平台的 Windows 系统托盘自动化助手，支持多学院独立隔离 Playwright Chromium 会话、#middle-column 核心 DOM 差分比对及断点保护流式下载。",
+      "通过 Windows DPAPI 加密本地 API 密钥，内置四级 AI 自动降级链（GitHub Models → Groq → Google Gemini → Kimi）生成 Markdown 笔记与 .ics 截止日程，支持 ServerChan 微信推送并以 PyInstaller + Inno Setup 打包发布。"
+    ],
+    "highlights": [
+      "四级 LLM 自动降级容错链",
+      "多学院独立隔离会话",
+      "Windows DPAPI 密钥加密",
+      "PyInstaller + Inno Setup v2.0.0"
+    ],
+    "githubLink": "https://github.com/xuehao014321/Wble_agent"
+  },
+  {
+    "id": "proj-deskpet",
+    "title": "DeskPet（桌面电子手办）",
+    "projectNumber": "08",
+    "category": "AI",
+    "tags": [
+      "Python 3.12",
+      "PyQt5",
+      "Win32 API",
+      "faster-whisper",
+      "PyInstaller"
+    ],
+    "description": [
+      "模块化重构的 Python 3.12 + PyQt5 无边框透明桌面伴侣，集成 PetStateMachine 状态机、Win32 窗口吸附与爬行、QSharedMemory 单实例锁及 --noconsole 崩溃保护。",
+      "配套 sprite_pipeline.py 泛洪填充绿幕抠图与基线锁定动画 SOP、faster-whisper 语音转 JSON 桥接 Atom Workbench，以及 35–50MB 双版本 PyInstaller + UPX + Inno Setup LZMA2 安装包。"
+    ],
+    "highlights": [
+      "Win32 窗口吸附与状态机",
+      "泛洪抠图与基线锁定精灵 SOP",
+      "faster-whisper 语音桥接",
+      "35–50MB 双档 LZMA2 打包"
+    ],
+    "githubLink": "https://github.com/xuehao014321/DeskPet"
+  },
+  {
+    "id": "proj-learning-agent",
+    "title": "Learning-Agent（14 天 Agentic AI 工程实验室）",
+    "projectNumber": "09",
+    "category": "AI",
+    "tags": [
+      "Python 3.12",
+      "StateGraph",
+      "MCP",
+      "多智能体",
+      "DeepSeek"
+    ],
+    "description": [
+      "连续 14 天在 Python 3.12 中不依赖黑盒框架、从零手写核心 Agentic AI 工程架构的系统化实验集。",
+      "完整覆盖人工审批闸门（HITL）、MCP 标准协议服务端、RAG 记忆库、可观测性追踪器、自研 StateGraph 检查点与时间回溯、多智能体辩论、代码巡检小队、自进化 Prompt 评测以及全自动软件工厂流水线。"
+    ],
+    "highlights": [
+      "自研 StateGraph 时间回溯",
+      "MCP 标准工具服务端",
+      "多智能体辩论与代码巡检",
+      "全自动软件工厂流水线"
+    ]
+  }
+]
