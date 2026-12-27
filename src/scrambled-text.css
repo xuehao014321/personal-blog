@@ -17,7 +17,7 @@
 
 .scramble-line {
   display: block !important;
-  font-family: 'Orbitron', 'Syne', system-ui, sans-serif !important;
+  font-family: 'Orbitron', 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif !important;
   font-size: clamp(18px, 4vw, 34px) !important;
   font-weight: 900 !important;
   letter-spacing: 1.5px !important;

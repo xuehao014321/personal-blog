@@ -22,10 +22,6 @@
     content="UTAR B.I.T. (Hons) graduate (CGPA 3.37) → incoming NTU Singapore M.Sc. Communications Engineering (Jan 2027). Building embedded hardware, C++/Python protocol labs, full-stack tools &amp; AI agents." />
   <meta property="og:image" content="https://personal-blog.xuehao014321.workers.dev/hero.png" />
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Syne:wght@800&display=swap" rel="stylesheet">
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Xue Hao | Embedded Systems, Protocol Engineering &amp; Agentic AI" />
   <meta name="twitter:description" content="UTAR → NTU Singapore (Jan 2027) · Embedded Hardware · Protocol Labs · Agentic AI · Pre-sales FAE &amp; FDE" />
@@ -70,13 +66,39 @@
     }
     </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preload" as="image" href="/hero.png" fetchpriority="high" />
+  <script>
+    // Decide before the first paint so repeat visits never flash the overlay.
+    try {
+      if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          sessionStorage.getItem('xh_splash_seen') !== '1') {
+        sessionStorage.setItem('xh_splash_seen', '1')
+        document.documentElement.classList.add('first-visit')
+      }
+    } catch { /* The home page also works without storage. */ }
+  </script>
+  <style>
+    html:not(.first-visit) #splash-screen { display: none !important }
+    .first-visit #splash-screen { animation: splash-out .15s ease .26s forwards }
+    .first-visit #splash-logo-wrap {
+      --from: -80px;
+      --bounce: 12px;
+      animation: splash-in .26s both;
+    }
+    @media (max-width: 767px) {
+      .first-visit #splash-logo-wrap { --from: -50px; --bounce: 8px }
+    }
+    @media (max-width: 479px) {
+      .first-visit #splash-logo-wrap { --from: -35px; --bounce: 5px }
+    }
+    @keyframes splash-in {
+      0% { transform: translateX(var(--from)) scale(1.3,.7); animation-timing-function: cubic-bezier(.16,1,.3,1) }
+      50% { transform: translateX(var(--bounce)) scale(.85,1.15); animation-timing-function: cubic-bezier(.22,1,.36,1) }
+      100% { transform: none }
+    }
+    @keyframes splash-out { to { opacity: 0; visibility: hidden } }
+  </style>
 </head>
 
 <body data-page="home">
@@ -84,7 +106,7 @@
   <div class="noise"></div>
   <div class="cursor-dot"></div>
   <div class="cursor-outline"></div>
-    <div id="splash-screen" style="position: fixed; inset: 0; background: #050506; z-index: 9999999; display: flex; justify-content: center; align-items: center; pointer-events: none;">
+  <div id="splash-screen" style="position: fixed; inset: 0; background: #050506; z-index: 9999999; display: flex; justify-content: center; align-items: center; pointer-events: none;">
     <div id="splash-logo-wrap" style="width: clamp(120px, 20vw, 300px); height: auto; display: flex; align-items: center; justify-content: center; transform-origin: center;">
       <svg id="splash-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" style="width:100%;height:100%;overflow:visible;color:#ffffff;">
         <path fill="currentColor" d="m141.6 109.1-24.3-20.8v-29.3l24.9-21.3c0.3-0.4 0.1-0.4 0.1-2.1v-31.6c0-1.5-1.6-2-2.6-1.1l-50.9 39.9c-0.4 0.4-0.6 0.8-0.6 1.2v8.8h-25.9v-9.4c0-0.5-0.3-0.9-0.6-1.1l-51.4-39.5c-1-0.8-2.7-0.1-2.7 1.2v31.9c0 0.5 0.2 1 0.6 1.3l24.7 21.1v29.8l-24.8 21.1c-0.4 0.3-0.5 0.7-0.5 1.2v35.6c0 1.5 1.9 2.2 2.9 1.3l51.2-43.6c0.4-0.3 0.6-0.8 0.6-1.2v-19.5l13.1 10.6 12.8-10.4v19.1c0 0.5 0.2 1 0.6 1.3l50.5 43.6c1 1 3.1 0.4 3.1-1.1v-35.7c0-0.5-0.4-1-0.8-1.3zm-50.2-64.5 47.6-36.9v28.4l-47.6 40.4v-31.9zm-80.7-37.3 48.4 36.8v32l-48.4-41.1v-27.7zm25.5 53.8 14.9 12.5-15 11.9 0.1-24.4zm22.9 40.3-48.4 41.2v-31.5l43-35.3 5.4 4.4v21.2zm16.2-11.8-13-10.8v-22.6h25.9v22.9l-12.9 10.5zm16.1-9 5.7-4.7 41.9 35.2v31.4l-47.6-41.2v-20.7zm22.9 5-14.7-11.7 14.7-12.3v24z"/>
@@ -92,7 +114,7 @@
     </div>
   </div>
 
-    <!-- Custom Top-Left Logo -->
+  <!-- Custom Top-Left Logo -->
   <a href="/" class="navbar-logo-link" style="mix-blend-mode: difference; color: #ffffff; z-index: 1000;">
     <div id="nav-logo-wrap" style="opacity:0; width:48px;height:48px;display:flex;align-items:center;justify-content:center;transform-origin:center; cursor: pointer;">
       <svg class="navbar-logo-svg" viewBox="0 0 150 150" width="100%" height="100%" style="overflow:visible;color:inherit;">
@@ -133,7 +155,7 @@
         <div class="glitch"
           style="position: absolute; top: 42%; left: 49%; transform: translate(-50%, -50%); font-size: clamp(3rem, 10vw, 8rem); letter-spacing: -0.05em; pointer-events: auto;"
           data-text="Xue Hao" data-i18n="hero.name" data-i18n-data-text="hero.name">Xue Hao</div>
-          
+
         <div class="button-wrapper" style="position: absolute; top: 65%; left: 50%; transform: translateX(-50%); pointer-events: auto; z-index: 20;">
           <button class="spiderverse-button">
             <div class="glitch-text" data-i18n="hero.cta">
@@ -149,7 +171,7 @@
         </div>
       </div>
       <div class="hero-visual">
-        <img src="/hero.png" alt="Xue Hao" class="hero-image" />
+        <img src="/hero.png" alt="Xue Hao" class="hero-image" fetchpriority="high" decoding="async" />
       </div>
       <div class="hero-fade-bottom"></div>
     </section>
@@ -165,7 +187,7 @@
     <!-- Blog section with Timeline sidebar -->
     <!-- 3D Cinematic Storytelling Layout -->
     <div class="scroll-container" id="timeline-view">
-      
+
       <!-- Stage 1: 2023 Foundation (Left Model, Right Text) -->
       <section class="scene-section layout-right">
         <div class="text-card gs_reveal">
@@ -185,7 +207,7 @@
           <div class="projects-list" id="posts-2024"></div>
         </div>
       </section>
-      
+
       <!-- Stage 3: 2025 Breakthrough (Left Model, Right Text) -->
       <section class="scene-section layout-right">
         <div class="text-card gs_reveal">

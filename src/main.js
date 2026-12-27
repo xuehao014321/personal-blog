@@ -2,42 +2,85 @@ import './style.css'
 import './glitch.css'
 import './spiderverse-button.css'
 import './scrambled-text.css'
+import './showcase.css'
+import { initAccent } from './accent.js'
+import { cancelReveal } from './motion.js'
+import timelineModel from './assets/timeline.glb?url'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getBlogPosts, getProjects, getAboutItems } from './content.js'
 import { getCurrentLang, setLang, onLangChange, t, applyStaticTranslations } from './i18n.js'
 import { initScrambledText } from './scrambled-text.js'
-import { init3DScene } from './3d-scene.js'
+import { OptionWheel } from './option-wheel.js'
+import { createSmoothScroll } from './smooth-scroll.js'
+import { resolveRoute, getPageMarkup, getCanonicalPath } from './views.js'
 
-// Initialize 3D WebGL Background Scene (model.glb)
-init3DScene();
+gsap.registerPlugin(ScrollTrigger)
+window.gsap = gsap
+window.ScrollTrigger = ScrollTrigger
+
+// Smooth scroll controller (native wheel/touch + GSAP programmatic scrollTo)
+const lenis = createSmoothScroll(gsap, ScrollTrigger)
+window.lenis = lenis
+lenis.on('scroll', () => ScrollTrigger.update())
+
+const prefersReducedMotion = () =>
+  Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
 // Apply initial language before splitting scramble lines
-const initialLang = getCurrentLang();
-applyStaticTranslations(initialLang);
+const initialLang = getCurrentLang()
+applyStaticTranslations(initialLang)
+let home3DCtrl = null
+initAccent(getCurrentLang, onLangChange, () => home3DCtrl?.syncAccent?.())
 
-// Initialize Scrambled Text (3 lines)
-const scrambledTextController = initScrambledText('.scramble-line', {
-  radius: 120,
-  duration: 1.2,
-  speed: 0.6,
-  scrambleChars: '01.:/\\|'
-});
-
-// Wire Language Toggle & Top Nav Cursor Feedback
-const langToggleBtn = document.getElementById('lang-toggle');
+// Delegated language toggle (soft-focus ~260ms fade) & custom cursor feedback for dynamic routes
+const langToggleBtn = document.getElementById('lang-toggle')
+let langSwitchSeq = 0
 if (langToggleBtn) {
   langToggleBtn.addEventListener('click', () => {
-    setLang(getCurrentLang() === 'en' ? 'zh' : 'en');
-  });
+    const nextLang = getCurrentLang() === 'en' ? 'zh' : 'en'
+    const mainEl = document.querySelector('main')
+    const seq = ++langSwitchSeq
+
+    if (!mainEl || prefersReducedMotion()) {
+      setLang(nextLang)
+      return
+    }
+
+    gsap.killTweensOf(mainEl)
+    gsap.to(mainEl, {
+      opacity: 0.42,
+      filter: 'blur(2.5px)',
+      duration: 0.09,
+      ease: 'power2.in',
+      onComplete: () => {
+        if (seq !== langSwitchSeq) return
+        setLang(nextLang)
+        gsap.to(mainEl, {
+          opacity: 1,
+          filter: 'blur(0px)',
+          duration: 0.18,
+          ease: 'power2.out',
+          clearProps: 'opacity,filter'
+        })
+      }
+    })
+  })
 }
 
-document.querySelectorAll('.lang-toggle, .top-nav-link').forEach((el) => {
-  el.addEventListener('mouseenter', () => {
-    document.body.setAttribute('data-hover', 'true');
-  });
-  el.addEventListener('mouseleave', () => {
-    document.body.setAttribute('data-hover', 'false');
-  });
-});
+document.addEventListener('mouseover', (e) => {
+  const interactive = e.target.closest?.('.lang-toggle, .top-nav-link, .card-link, .site-footer-nav a, .spiderverse-button')
+  if (interactive) {
+    document.body.setAttribute('data-hover', 'true')
+  }
+})
+
+document.addEventListener('mouseout', (e) => {
+  const interactive = e.target.closest?.('.lang-toggle, .top-nav-link, .card-link, .site-footer-nav a, .spiderverse-button')
+  if (interactive && (!e.relatedTarget || !interactive.contains(e.relatedTarget))) {
+    document.body.setAttribute('data-hover', 'false')
+  }
+})
 
 // ─── Render blog post detail pane (borderless inside OptionWheel card) ──────
 function renderPostCard(post, lang = getCurrentLang()) {
@@ -396,14 +439,9 @@ async function loadBlogPosts(lang = getCurrentLang()) {
       byYear[y].push(post)
     })
 
-    const wheelJobs = []
     Object.entries(byYear).forEach(([year, yearPosts]) => {
       const container = document.getElementById(`posts-${year}`)
-      if (!container || yearPosts.length === 0) return
-
-      // Render ALL years as a 3D OptionWheel to ensure consistent layout height!
-      const job = import('./option-wheel.js').then(module => {
-        if (renderToken !== blogRenderToken) return;
+      if (container && yearPosts.length) {
         container.innerHTML = ''; // Clear container
 
         // Wrapper for the scrollable wheel
@@ -422,7 +460,7 @@ async function loadBlogPosts(lang = getCurrentLang()) {
         const savedIdx = selectedIndexByYear.get(year) ?? 0;
         const initialIdx = Math.max(0, Math.min(savedIdx, yearPosts.length - 1));
 
-        const wheel = new module.OptionWheel(wheelWrapper, {
+        const wheel = new OptionWheel(wheelWrapper, {
           items: titleItems,
           defaultSelected: initialIdx,
           rowH: 80, // Tighter spacing for titles
@@ -461,15 +499,9 @@ async function loadBlogPosts(lang = getCurrentLang()) {
             window.gsap.set(initialCard, { opacity: 1, y: 0 });
           }
         }
-      });
-
-      wheelJobs.push(job)
+      }
     })
-
-    if (wheelJobs.length > 0) {
-      await Promise.all(wheelJobs)
-      wireUpInteractions()
-    }
+    wireUpInteractions()
   } catch (err) {
     console.warn('Local blog posts load failed.', err)
   }
@@ -498,14 +530,16 @@ function observeMediaVideos() {
   videos.forEach((v) => mediaVideoObserver.observe(v))
 }
 
-function switchStageSlide(stageEl, nextIndex, lang = getCurrentLang()) {
+function switchStageSlide(stageEl, nextIndex, lang = getCurrentLang(), direction = 0) {
   if (!stageEl) return
   const key = stageEl.dataset.projectKey
   const entry = projectMediaStore.get(key)
   if (!entry || entry.media.length === 0) return
 
+  const prevIdx = Number(stageEl.dataset.activeIndex || 0)
   const total = entry.media.length
   const idx = ((nextIndex % total) + total) % total
+  const dir = direction !== 0 ? direction : (idx >= prevIdx ? 1 : -1)
   const item = entry.media[idx]
   stageEl.dataset.activeIndex = String(idx)
 
@@ -516,6 +550,16 @@ function switchStageSlide(stageEl, nextIndex, lang = getCurrentLang()) {
     canvas.classList.add('is-switching')
     canvas.innerHTML = `<div class="media-parallax-wrap">${renderMediaElement(item, { controls: false, isLightbox: false })}</div>`
     attachMediaAssetSafety(canvas)
+
+    const nextAsset = canvas.querySelector('.media-asset')
+    if (nextAsset && !prefersReducedMotion()) {
+      gsap.fromTo(
+        nextAsset,
+        { opacity: 0.25, x: dir * 22, scale: 0.985 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' }
+      )
+    }
+
     requestAnimationFrame(() => {
       requestAnimationFrame(() => canvas.classList.remove('is-switching'))
     })
@@ -596,22 +640,23 @@ function ensureLightbox() {
     hintEl: overlay.querySelector('.media-lightbox-hint'),
     thumbsEl: overlay.querySelector('.media-lightbox-thumbs'),
     isOpen: false,
+    isClosing: false,
+    sourceEl: null,
     projectKey: null,
     index: 0,
     lang: getCurrentLang(),
     lastFocused: null
   }
 
-  const close = () => {
-    if (!state.isOpen) return
+  const finalizeClose = () => {
     state.isOpen = false
+    state.isClosing = false
     const video = state.canvasEl.querySelector('video')
     if (video) video.pause()
     state.canvasEl.innerHTML = ''
-    if (window.gsap) {
-      window.gsap.killTweensOf(state.stageEl)
-      window.gsap.set(state.stageEl, { clearProps: 'transform,borderRadius' })
-    }
+    gsap.killTweensOf([overlay, state.stageEl, state.dialog])
+    gsap.set(state.stageEl, { clearProps: 'transform,borderRadius,opacity' })
+    overlay.style.opacity = ''
     state.dialog.style.transition = ''
     state.dialog.style.transform = ''
     overlay.classList.remove('is-open')
@@ -623,12 +668,65 @@ function ensureLightbox() {
       state.lastFocused.focus({ preventScroll: true })
     }
     state.lastFocused = null
+    state.sourceEl = null
   }
 
-  const renderSlide = (nextIdx) => {
+  const close = (immediate = false) => {
+    if (!state.isOpen || state.isClosing) return
+
+    const srcEl = state.sourceEl
+    const canFlipBack =
+      !immediate &&
+      !prefersReducedMotion() &&
+      srcEl &&
+      srcEl.isConnected
+
+    if (canFlipBack) {
+      const dstRect = srcEl.getBoundingClientRect()
+      const srcRect = state.stageEl.getBoundingClientRect()
+      const inViewport =
+        dstRect.width > 0 &&
+        dstRect.height > 0 &&
+        dstRect.bottom > 0 &&
+        dstRect.top < window.innerHeight &&
+        srcRect.width > 0 &&
+        srcRect.height > 0
+
+      if (inViewport) {
+        state.isClosing = true
+        gsap.killTweensOf([overlay, state.stageEl])
+        const dx = (dstRect.left + dstRect.width / 2) - (srcRect.left + srcRect.width / 2)
+        const dy = (dstRect.top + dstRect.height / 2) - (srcRect.top + srcRect.height / 2)
+        const sx = Math.max(0.25, Math.min(1, dstRect.width / srcRect.width))
+        const sy = Math.max(0.25, Math.min(1, dstRect.height / srcRect.height))
+
+        gsap.to(overlay, {
+          opacity: 0,
+          duration: 0.28,
+          ease: 'power2.out'
+        })
+        gsap.to(state.stageEl, {
+          x: dx,
+          y: dy,
+          scaleX: sx,
+          scaleY: sy,
+          opacity: 0.2,
+          borderRadius: '14px',
+          duration: 0.3,
+          ease: 'power3.inOut',
+          onComplete: finalizeClose
+        })
+        return
+      }
+    }
+
+    finalizeClose()
+  }
+
+  const renderSlide = (nextIdx, direction = 0) => {
     const entry = projectMediaStore.get(state.projectKey)
     if (!entry || entry.media.length === 0) {
-      close()
+      close(true)
       return
     }
     const total = entry.media.length
@@ -651,6 +749,17 @@ function ensureLightbox() {
     state.canvasEl.innerHTML = renderMediaElement(item, { controls: true, isLightbox: true })
     attachMediaAssetSafety(state.canvasEl)
 
+    if (direction !== 0 && !prefersReducedMotion()) {
+      const nextAsset = state.canvasEl.querySelector('.media-asset')
+      if (nextAsset) {
+        gsap.fromTo(
+          nextAsset,
+          { opacity: 0.25, x: direction * 26 },
+          { opacity: 1, x: 0, duration: 0.26, ease: 'power3.out', clearProps: 'transform,opacity' }
+        )
+      }
+    }
+
     state.captionEl.textContent = item.caption || ''
     state.hintEl.textContent = t('media.hint', lang)
 
@@ -669,7 +778,8 @@ function ensureLightbox() {
       state.thumbsEl.querySelectorAll('[data-lb-index]').forEach((btn) => {
         bindCursorHover(btn)
         btn.addEventListener('click', () => {
-          renderSlide(Number(btn.dataset.lbIndex))
+          const targetIdx = Number(btn.dataset.lbIndex)
+          renderSlide(targetIdx, targetIdx >= state.index ? 1 : -1)
         })
       })
     } else {
@@ -685,30 +795,30 @@ function ensureLightbox() {
   bindCursorHover(state.prevBtn)
   bindCursorHover(state.nextBtn)
 
-  state.closeBtn.addEventListener('click', close)
-  state.prevBtn.addEventListener('click', () => renderSlide(state.index - 1))
-  state.nextBtn.addEventListener('click', () => renderSlide(state.index + 1))
+  state.closeBtn.addEventListener('click', () => close(false))
+  state.prevBtn.addEventListener('click', () => renderSlide(state.index - 1, -1))
+  state.nextBtn.addEventListener('click', () => renderSlide(state.index + 1, 1))
 
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) close()
+    if (e.target === overlay) close(false)
   })
 
   document.addEventListener('keydown', (e) => {
-    if (!state.isOpen) return
+    if (!state.isOpen || state.isClosing) return
     if (e.key === 'Escape') {
       e.preventDefault()
-      close()
+      close(false)
     } else if (e.key === 'ArrowLeft') {
       const entry = projectMediaStore.get(state.projectKey)
       if (entry && entry.media.length > 1) {
         e.preventDefault()
-        renderSlide(state.index - 1)
+        renderSlide(state.index - 1, -1)
       }
     } else if (e.key === 'ArrowRight') {
       const entry = projectMediaStore.get(state.projectKey)
       if (entry && entry.media.length > 1) {
         e.preventDefault()
-        renderSlide(state.index + 1)
+        renderSlide(state.index + 1, 1)
       }
     }
   })
@@ -722,17 +832,20 @@ function openMediaLightbox(projectKey, startIndex = 0, lang = getCurrentLang(), 
   if (!entry || entry.media.length === 0) return
 
   const lb = ensureLightbox()
+  gsap.killTweensOf([lb.overlay, lb.stageEl])
+  lb.overlay.style.opacity = ''
+  lb.isClosing = false
+  lb.sourceEl = sourceEl
   lb.lastFocused = document.activeElement
   lb.projectKey = projectKey
   lb.lang = lang
   lb.isOpen = true
 
-  lb.renderSlide(startIndex)
+  lb.renderSlide(startIndex, 0)
 
-  const prefersReduced =
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const prefersReduced = prefersReducedMotion()
 
-  if (sourceEl && window.gsap && !prefersReduced) {
+  if (sourceEl && !prefersReduced) {
     const srcRect = sourceEl.getBoundingClientRect()
     lb.dialog.style.transition = 'none'
     lb.dialog.style.transform = 'none'
@@ -746,10 +859,10 @@ function openMediaLightbox(projectKey, startIndex = 0, lang = getCurrentLang(), 
       const dy = (srcRect.top + srcRect.height / 2) - (dstRect.top + dstRect.height / 2)
       const sx = Math.max(0.25, Math.min(1, srcRect.width / dstRect.width))
       const sy = Math.max(0.25, Math.min(1, srcRect.height / dstRect.height))
-      window.gsap.fromTo(
+      gsap.fromTo(
         lb.stageEl,
         { x: dx, y: dy, scaleX: sx, scaleY: sy, borderRadius: '14px' },
-        { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.44, ease: 'power3.out', clearProps: 'transform,borderRadius' }
+        { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.42, ease: 'power3.out', clearProps: 'transform,borderRadius' }
       )
     }
   } else {
@@ -786,7 +899,7 @@ function wireProjectMediaInteractions(lang = getCurrentLang()) {
       bindCursorHover(prevBtn)
       prevBtn.addEventListener('click', () => {
         const curr = Number(stageEl.dataset.activeIndex || 0)
-        switchStageSlide(stageEl, curr - 1, lang)
+        switchStageSlide(stageEl, curr - 1, lang, -1)
       })
     }
 
@@ -794,14 +907,16 @@ function wireProjectMediaInteractions(lang = getCurrentLang()) {
       bindCursorHover(nextBtn)
       nextBtn.addEventListener('click', () => {
         const curr = Number(stageEl.dataset.activeIndex || 0)
-        switchStageSlide(stageEl, curr + 1, lang)
+        switchStageSlide(stageEl, curr + 1, lang, 1)
       })
     }
 
     thumbBtns.forEach((btn) => {
       bindCursorHover(btn)
       btn.addEventListener('click', () => {
-        switchStageSlide(stageEl, Number(btn.dataset.slideIndex || 0), lang)
+        const curr = Number(stageEl.dataset.activeIndex || 0)
+        const nextIdx = Number(btn.dataset.slideIndex || 0)
+        switchStageSlide(stageEl, nextIdx, lang, nextIdx >= curr ? 1 : -1)
       })
     })
   })
@@ -897,77 +1012,25 @@ function initProjectSlideMotion() {
   })
 }
 
-// ─── Load projects from local data and inject into category containers ────────
+let showcase = null
+const projectModule = () => import('./showcase.js')
 async function loadProjects(lang = getCurrentLang()) {
-  try {
-    const projects = await getProjects(lang)
-    if (!projects || projects.length === 0) return
-
-    const prevSlideMap = new Map()
-    document.querySelectorAll('.media-stage[data-project-key]').forEach((stageEl) => {
-      prevSlideMap.set(stageEl.dataset.projectKey, Number(stageEl.dataset.activeIndex || 0))
-    })
-
-    projectMediaStore.clear()
-
-    const totalProjects = projects.length
-    const globalIndexMap = new Map()
-    projects.forEach((proj, idx) => {
-      const key = String(proj.id || proj.slug || proj.projectNumber || proj.title || idx)
-      globalIndexMap.set(key, idx)
-    })
-
-    const byCategory = { HW: [], FS: [], AI: [] }
-    projects.forEach(proj => {
-      const cat = proj.category || 'HW'
-      if (byCategory[cat]) byCategory[cat].push(proj)
-    })
-
-    let injected = false
-    Object.entries(byCategory).forEach(([cat, catProjects]) => {
-      const countEl = document.getElementById(`count-${cat}`)
-      if (countEl) {
-        countEl.textContent = String(catProjects.length).padStart(2, '0')
-      }
-      const container = document.getElementById(`projects-${cat}`)
-      if (!container) return
-
-      const slideMetas = catProjects.map((proj, idx) => {
-        const mediaList = Array.isArray(proj.media) ? proj.media.filter(m => m && m.src) : []
-        const key = String(proj.id || proj.slug || proj.projectNumber || proj.title || `proj-${cat}-${idx}`)
-        if (mediaList.length > 0) {
-          projectMediaStore.set(key, {
-            key,
-            title: proj.title || '',
-            projectNumber: proj.projectNumber || '',
-            media: mediaList
-          })
-        }
-        return {
-          index: globalIndexMap.get(key) ?? idx,
-          total: totalProjects,
-          initialSlide: prevSlideMap.get(key) || 0
-        }
-      })
-
-      container.innerHTML = catProjects
-        .map((proj, idx) => renderProjectCard(proj, lang, slideMetas[idx]))
-        .join('')
-      injected = true
-    })
-
-    if (injected) {
-      wireProjectMediaInteractions(lang)
-      wireUpInteractions()
-      initProjectSlideMotion()
-    }
-
-    if (lightboxState && lightboxState.isOpen) {
-      lightboxState.lang = lang
-      lightboxState.renderSlide(lightboxState.index)
-    }
-  } catch (err) {
-    console.warn('Local projects load failed.', err)
+  const [{ createShowcase }, projects] = await Promise.all([projectModule(), getProjects(lang)])
+  if (currentRoute !== 'projects' || getCurrentLang() !== lang || !projects.length) return
+  showcase?.stopMotion()
+  showcase = createShowcase({
+    projects, lang, escape: escapeAttr, previous: showcase?.state,
+    openMedia: (id, trigger) => openMediaLightbox(id, 0, lang, trigger)
+  })
+  projectMediaStore.clear()
+  showcase.orderedProjects.forEach((project, i) => {
+    const media = project.media?.filter(item => item.src) || []
+    const projectNumber = String(i + 1).padStart(2, '0')
+    if (media.length) projectMediaStore.set(project.id, { ...project, projectNumber, media })
+  })
+  if (lightboxState?.isOpen) {
+    lightboxState.lang = lang
+    lightboxState.renderSlide(lightboxState.index)
   }
 }
 
@@ -997,97 +1060,527 @@ async function loadAboutItems(lang = getCurrentLang()) {
   }
 }
 
-// Scroll smoothly to hash target (after dynamic content mounts)
+// Lazy 3D controller & SPA Route Lifecycle
+let home3DPromise = null
+let sceneIntent = null
+let currentRoute = resolveRoute(window.location.pathname) || document.body?.dataset?.page || 'home'
+let routeToken = 0
+let scrambledTextController = null
+let waveController = null
 let sidebarController = null
+let homeScrollSyncUnsub = null
 
-function scrollToHashTarget() {
-  const hash = window.location.hash
-  if (!hash || hash.length <= 1) return
+function ensureWebglCanvas() {
+  let canvas = document.getElementById('webgl-canvas')
+  if (!canvas) {
+    canvas = document.createElement('canvas')
+    canvas.id = 'webgl-canvas'
+    document.body.prepend(canvas)
+  }
+  return canvas
+}
+
+function ensureHome3DScene() {
+  sceneIntent?.abort()
+  sceneIntent = null
+  if (currentRoute !== 'home') return
+  ensureWebglCanvas()
+  if (home3DCtrl) {
+    if (currentRoute === 'home') home3DCtrl.resume()
+    return Promise.resolve(home3DCtrl)
+  }
+  if (!home3DPromise) {
+    // Start the decoder and the model together, only when heading to the timeline.
+    const bytes = fetch(timelineModel).then(response => {
+      if (!response.ok) throw new Error(`Model request failed (${response.status})`)
+      return response.arrayBuffer()
+    })
+    home3DPromise = Promise.all([import('./3d-scene.js'), bytes]).then(([mod, buffer]) => {
+      const ctrl = mod.init3DScene(buffer)
+      home3DCtrl = ctrl
+      if (currentRoute !== 'home') {
+        ctrl.pause()
+      }
+      return ctrl
+    }).catch(error => {
+      home3DPromise = null
+      console.warn('Timeline 3D unavailable. The articles remain readable.', error)
+    })
+  }
+  return home3DPromise
+}
+
+function prepareTimeline(hash) {
+  if (home3DCtrl || home3DPromise || hash === '#timeline-view' || window.scrollY > 0) {
+    ensureHome3DScene()
+    return
+  }
+  sceneIntent = new AbortController()
+  const options = { passive: true, signal: sceneIntent.signal }
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 0) ensureHome3DScene()
+  }, options)
+  document.querySelectorAll('.spiderverse-button, a[href$="#timeline-view"]').forEach(el => {
+    el.addEventListener('pointermove', ensureHome3DScene, options)
+    el.addEventListener('pointerdown', ensureHome3DScene, options)
+    el.addEventListener('focus', ensureHome3DScene, options)
+  })
+}
+
+function scrollToHashTarget(hashStr = window.location.hash, { immediate = false } = {}) {
+  const hash = hashStr || ''
+  if (!hash || hash.length <= 1) return false
   const targetId = decodeURIComponent(hash.slice(1))
+  if (currentRoute === 'projects' && showcase?.reveal(targetId, immediate)) return true
   const targetEl = document.getElementById(targetId)
-  if (!targetEl) return
+  if (!targetEl) return false
 
-  if (sidebarController && sidebarController.scrollToSectionId(targetId)) {
+  if (targetId === 'timeline-view') {
+    if (sceneIntent || !home3DPromise) ensureHome3DScene()
+    // Scroll 6px into #timeline-view so both the white hero bottom and 2px wave seam sit cleanly above y=0
+    lenis.scrollTo(targetEl, { offset: 6, duration: 0.9, immediate })
+    return true
+  }
+
+  if (sidebarController && sidebarController.scrollToSectionId(targetId, { immediate })) {
+    return true
+  }
+
+  lenis.scrollTo(targetEl, { offset: -110, duration: 0.85, immediate })
+  return true
+}
+
+// ─── Liquid Top-Nav Pill + Scroll Progress Beam + Hero↔Blog Nav Morph ──────
+const topNavEl = document.querySelector('.top-nav')
+let topNavPillEl = null
+let scrollProgressBarEl = null
+let lastHomeInTimeline = null
+let progressRafId = null
+let transitionSeq = 0
+
+if (topNavEl) {
+  topNavPillEl = document.createElement('span')
+  topNavPillEl.className = 'top-nav-pill'
+  topNavPillEl.setAttribute('aria-hidden', 'true')
+  topNavEl.prepend(topNavPillEl)
+  topNavEl.classList.add('has-pill')
+}
+
+scrollProgressBarEl = document.createElement('div')
+scrollProgressBarEl.className = 'scroll-progress-bar'
+scrollProgressBarEl.setAttribute('aria-hidden', 'true')
+document.body.appendChild(scrollProgressBarEl)
+
+function positionTopNavPill(immediate = false) {
+  if (!topNavEl || !topNavPillEl) return
+  const activeLink = topNavEl.querySelector('.top-nav-link.active')
+  if (!activeLink) {
+    topNavPillEl.style.opacity = '0'
     return
   }
 
-  if (window.lenis) {
-    window.lenis.scrollTo(targetEl, { offset: -110 })
+  const x = activeLink.offsetLeft
+  const y = activeLink.offsetTop
+  const width = activeLink.offsetWidth
+  const height = activeLink.offsetHeight
+
+  if (width <= 0 || height <= 0) return
+  topNavPillEl.style.opacity = '1'
+
+  if (immediate || prefersReducedMotion()) {
+    gsap.killTweensOf(topNavPillEl)
+    gsap.set(topNavPillEl, { x, y, width, height })
   } else {
-    targetEl.scrollIntoView({ behavior: 'smooth' })
+    gsap.to(topNavPillEl, {
+      x,
+      y,
+      width,
+      height,
+      duration: 0.42,
+      ease: 'expo.out',
+      overwrite: 'auto'
+    })
   }
 }
 
-window.addEventListener('hashchange', scrollToHashTarget)
-
-// Load dynamic content in initial language
-Promise.all([
-  loadBlogPosts(initialLang),
-  loadProjects(initialLang),
-  loadAboutItems(initialLang)
-]).then(() => {
-  // Important: After DOM height changes from injected content, refresh GSAP, sidebar spy, and handle deep-link hashes!
-  if (typeof ScrollTrigger !== 'undefined') {
-    setTimeout(() => {
-      ScrollTrigger.refresh()
-      if (sidebarController) sidebarController.refresh(true)
-      scrollToHashTarget()
-    }, 150)
-  } else {
-    setTimeout(() => {
-      if (sidebarController) sidebarController.refresh(true)
-      scrollToHashTarget()
-    }, 150)
-  }
+if (topNavEl && typeof ResizeObserver !== 'undefined') {
+  const navRO = new ResizeObserver(() => positionTopNavPill(true))
+  navRO.observe(topNavEl)
+}
+window.addEventListener('resize', () => {
+  positionTopNavPill(true)
+  scheduleProgressAndNavSync()
 })
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => positionTopNavPill(true)).catch(() => {})
+}
 
-// Re-render cleanly on EN/ZH toggle while preserving scroll position
-onLangChange((lang) => {
-  if (scrambledTextController && typeof scrambledTextController.rebuild === 'function') {
-    scrambledTextController.rebuild()
+function updateScrollProgressAndNav() {
+  if (scrollProgressBarEl) {
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+    const ratio = maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0
+    scrollProgressBarEl.style.transform = `scaleX(${ratio.toFixed(4)})`
   }
 
-  Promise.all([
-    loadBlogPosts(lang),
-    loadProjects(lang),
-    loadAboutItems(lang)
-  ]).then(() => {
-    if (typeof ScrollTrigger !== 'undefined') {
-      ScrollTrigger.refresh()
+  if (!topNavEl) return
+  if (currentRoute === 'home') {
+    const timelineEl = document.getElementById('timeline-view')
+    const inTimeline = timelineEl ? timelineEl.getBoundingClientRect().top <= 48 : false
+    topNavEl.classList.toggle('top-nav--blend', !inTimeline)
+    topNavEl.classList.toggle('top-nav--scrolled', inTimeline || window.scrollY > 36)
+
+    if (lastHomeInTimeline !== inTimeline) {
+      lastHomeInTimeline = inTimeline
+      document.querySelectorAll('.top-nav-link').forEach((link) => {
+        const href = link.getAttribute('href') || ''
+        const isBlog = href.includes('#timeline-view')
+        const isHome = href === '/' || href === '/index.html'
+        if (isBlog || isHome) {
+          const active = inTimeline ? isBlog : isHome
+          link.classList.toggle('active', active)
+          if (active) link.setAttribute('aria-current', 'page')
+          else link.removeAttribute('aria-current')
+        }
+      })
+      positionTopNavPill(false)
     }
-    if (sidebarController) {
-      sidebarController.refresh(true)
+  } else {
+    lastHomeInTimeline = null
+    topNavEl.classList.remove('top-nav--blend')
+    topNavEl.classList.toggle('top-nav--scrolled', window.scrollY > 24)
+  }
+}
+
+function scheduleProgressAndNavSync() {
+  if (progressRafId !== null) return
+  progressRafId = requestAnimationFrame(() => {
+    progressRafId = null
+    updateScrollProgressAndNav()
+  })
+}
+
+lenis.on('scroll', scheduleProgressAndNavSync)
+
+function syncHomeBlogNavOnScroll() {
+  if (currentRoute !== 'home') return
+  updateScrollProgressAndNav()
+}
+
+function syncShellChrome(route, hash = '', { immediatePill = false } = {}) {
+  document.body.dataset.page = route
+  document.body.classList.toggle('page-dark', route !== 'home')
+
+  const showBlogActive = route === 'home' && hash === '#timeline-view'
+  if (route === 'home') {
+    lastHomeInTimeline = showBlogActive ? true : null
+  } else {
+    lastHomeInTimeline = null
+  }
+
+  if (topNavEl) {
+    topNavEl.classList.toggle('top-nav--blend', route === 'home' && !showBlogActive)
+    topNavEl.classList.toggle('top-nav--scrolled', showBlogActive || (route !== 'home' && window.scrollY > 24))
+  }
+
+  document.querySelectorAll('.top-nav-link').forEach((link) => {
+    const href = link.getAttribute('href') || ''
+    let isActive = false
+    if (route === 'home') {
+      isActive = showBlogActive ? href.includes('#timeline-view') : (href === '/' || href === '/index.html')
+    } else if (route === 'projects') {
+      isActive = href.includes('projects')
+    } else if (route === 'about') {
+      isActive = href.includes('about')
+    }
+    link.classList.toggle('active', isActive)
+    if (isActive) link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
+  })
+
+  positionTopNavPill(immediatePill)
+
+  const navLogoLink = document.querySelector('.navbar-logo-link')
+  if (navLogoLink) {
+    navLogoLink.style.mixBlendMode = route === 'home' ? 'difference' : 'normal'
+    navLogoLink.querySelectorAll('.nav-draw-path').forEach((pathEl) => {
+      if (route === 'home') {
+        pathEl.setAttribute('fill', 'none')
+        pathEl.setAttribute('stroke', 'currentColor')
+        pathEl.setAttribute('stroke-width', '2.5')
+      } else {
+        pathEl.setAttribute('fill', 'currentColor')
+        pathEl.setAttribute('stroke', 'none')
+        pathEl.setAttribute('stroke-width', '2')
+      }
+    })
+  }
+}
+
+function unmountCurrentRoute() {
+  sceneIntent?.abort()
+  sceneIntent = null
+  showcase?.stopMotion()
+  showcase = null
+  if (lightboxState && lightboxState.isOpen && typeof lightboxState.close === 'function') {
+    lightboxState.close(true)
+  }
+  document.body.setAttribute('data-hover', 'false')
+  document.body.setAttribute('data-hover-inverse', 'false')
+
+  if (homeScrollSyncUnsub) {
+    lenis.off('scroll', homeScrollSyncUnsub)
+    homeScrollSyncUnsub = null
+  }
+
+  if (scrambledTextController && typeof scrambledTextController.destroy === 'function') {
+    scrambledTextController.destroy()
+    scrambledTextController = null
+  }
+
+  if (sidebarController && typeof sidebarController.destroy === 'function') {
+    sidebarController.destroy()
+    sidebarController = null
+  }
+
+  if (waveController && typeof waveController.destroy === 'function') {
+    waveController.destroy()
+    waveController = null
+  }
+
+  activeWheels.forEach((wheel) => {
+    if (wheel && typeof wheel.destroy === 'function') {
+      wheel.destroy()
     }
   })
+  activeWheels.clear()
+
+  projectScrollTriggers.forEach((st) => st.kill())
+  projectScrollTriggers = []
+
+  if (mediaVideoObserver) {
+    mediaVideoObserver.disconnect()
+  }
+
+  if (home3DCtrl) {
+    home3DCtrl.pause()
+  }
+}
+
+async function mountRoute(route, { hash = '', isInitial = false } = {}) {
+  const token = ++routeToken
+  const prevRoute = currentRoute
+
+  if (!isInitial) {
+    unmountCurrentRoute()
+    const mainEl = document.querySelector('main')
+    if (mainEl) {
+      mainEl.innerHTML = getPageMarkup(route)
+    }
+    if (!hash) {
+      window.scrollTo(0, 0)
+    }
+  }
+
+  currentRoute = route
+  syncShellChrome(route, hash, { immediatePill: isInitial })
+  const activeLang = getCurrentLang()
+  applyStaticTranslations(activeLang)
+  positionTopNavPill(isInitial)
+
+  if (route === 'home') {
+    scrambledTextController = initScrambledText('.scramble-line', {
+      radius: 120,
+      duration: 1.2,
+      speed: 0.6,
+      scrambleChars: '01.:/\\|'
+    })
+
+    const discoverBtn = document.querySelector('.spiderverse-button')
+    const timelineView = document.getElementById('timeline-view')
+    if (discoverBtn && timelineView) {
+      discoverBtn.addEventListener('click', () => {
+        lenis.scrollTo(timelineView, { offset: 6, duration: 0.9 })
+      })
+    }
+
+    waveController = initWaveDivider()
+    homeScrollSyncUnsub = syncHomeBlogNavOnScroll
+    lenis.on('scroll', homeScrollSyncUnsub)
+
+    prepareTimeline(hash)
+    await loadBlogPosts(activeLang)
+    if (token !== routeToken) return
+  } else if (route === 'projects') {
+    await loadProjects(activeLang)
+    if (token !== routeToken) return
+  } else if (route === 'about') {
+    await loadAboutItems(activeLang)
+    if (token !== routeToken) return
+    sidebarController = initSidebarScrollSpy()
+  }
+
+  ScrollTrigger.refresh()
+  if (sidebarController) sidebarController.refresh(true)
+
+  const crossRouteToTimeline = !isInitial && prevRoute !== route && route === 'home' && hash === '#timeline-view'
+  if (crossRouteToTimeline) {
+    // Jump cleanly onto dark timeline before syncing nav & enter reveal so zero white hero edge or pill flicker occurs
+    scrollToHashTarget(hash, { immediate: true })
+    ScrollTrigger.refresh()
+    if (home3DCtrl) home3DCtrl.rebindScroll()
+    updateScrollProgressAndNav()
+  } else {
+    updateScrollProgressAndNav()
+    if (hash) {
+      requestAnimationFrame(() => {
+        if (token !== routeToken) return
+        ScrollTrigger.refresh()
+        if (sidebarController) sidebarController.refresh(true)
+        scrollToHashTarget(hash, { immediate: false })
+        updateScrollProgressAndNav()
+      })
+    }
+  }
+}
+
+// Fade through the dark page background. The persistent navigation stays live.
+let pageFades = []
+function cancelPageFade() {
+  transitionSeq++
+  pageFades.forEach(animation => animation.cancel())
+  pageFades = []
+}
+
+async function runRouteTransition(nextRoute, hash = '') {
+  if (nextRoute === 'projects') projectModule().catch(() => {})
+  const main = document.querySelector('main')
+  const from = main ? Number(getComputedStyle(main).opacity) : 1
+  cancelPageFade()
+  cancelReveal()
+  const seq = transitionSeq
+  lenis.scrollTo(window.scrollY, { immediate:true })
+  if (!main || prefersReducedMotion()) return mountRoute(nextRoute, { hash })
+
+  const surfaces = () => [main, document.querySelector('#webgl-canvas:not(.is-hidden)')].filter(Boolean)
+  const outgoing = surfaces().map(el => el.animate([{ opacity:from }, { opacity:0 }],
+    { duration:110, easing:'ease-in', fill:'forwards' }))
+  pageFades = outgoing
+  try {
+    await outgoing[0].finished.catch(() => {})
+    if (seq !== transitionSeq) return
+    await mountRoute(nextRoute, { hash })
+  } finally {
+    outgoing.forEach(animation => animation.cancel())
+  }
+  if (seq !== transitionSeq || prefersReducedMotion()) return
+  pageFades = surfaces().map(el => el.animate([{ opacity:0 }, { opacity:1 }],
+    { duration:210, easing:'cubic-bezier(.2,.68,.35,1)' }))
+}
+
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0) return
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+
+  const anchor = e.target.closest?.('a[href]')
+  if (!anchor) return
+  if (anchor.hasAttribute('download')) return
+  const target = anchor.getAttribute('target')
+  if (target && target !== '_self') return
+
+  const rawHref = anchor.getAttribute('href') || ''
+  if (!rawHref || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('javascript:')) return
+
+  let url
+  try {
+    url = new URL(anchor.href, window.location.href)
+  } catch (_) {
+    return
+  }
+
+  if (url.origin !== window.location.origin) return
+
+  const nextRoute = resolveRoute(url.pathname)
+  if (!nextRoute) return
+
+  const curLangParam = new URLSearchParams(window.location.search).get('lang')
+  if (curLangParam && !url.searchParams.has('lang')) {
+    url.searchParams.set('lang', curLangParam)
+  }
+
+  e.preventDefault()
+  const nextUrl = getCanonicalPath(nextRoute) + url.search + url.hash
+
+  if (nextRoute === currentRoute) {
+    cancelPageFade()
+    if (url.hash) {
+      if (window.location.pathname + window.location.search + window.location.hash !== nextUrl) {
+        window.history.pushState({ route: currentRoute }, '', nextUrl)
+      }
+      syncShellChrome(currentRoute, url.hash)
+      scrollToHashTarget(url.hash)
+    } else {
+      if (window.location.pathname + window.location.search + window.location.hash !== nextUrl) {
+        window.history.pushState({ route: currentRoute }, '', nextUrl)
+      }
+      syncShellChrome(currentRoute, '')
+      if (currentRoute === 'projects') showcase?.reset()
+      lenis.scrollTo(0, { duration: 0.75 })
+    }
+    return
+  }
+
+  window.history.pushState({ route: nextRoute }, '', nextUrl)
+  runRouteTransition(nextRoute, url.hash)
 })
 
-
-// 1. Initialize Lenis Smooth Scroll
-const lenis = new Lenis({
-  duration: 1.2,
-  easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-  direction: 'vertical',
-  gestureDirection: 'vertical',
-  smooth: true,
-});
-window.lenis = lenis;
-
-// Sync Lenis with GSAP ScrollTrigger (single ticker registration)
-if (window.gsap && window.ScrollTrigger) {
-  gsap.registerPlugin(ScrollTrigger);
-  lenis.on('scroll', ScrollTrigger.update);
-
-  window.gsap.ticker.add((time) => {
-    lenis.raf(time * 1000);
-  });
-  window.gsap.ticker.lagSmoothing(0, 0);
-} else {
-  function raf(time) {
-    lenis.raf(time);
-    requestAnimationFrame(raf);
+window.addEventListener('popstate', () => {
+  const nextRoute = resolveRoute(window.location.pathname)
+  if (!nextRoute) return
+  if (nextRoute === currentRoute) {
+    cancelPageFade()
+    if (window.location.hash) {
+      syncShellChrome(currentRoute, window.location.hash)
+      scrollToHashTarget(window.location.hash)
+    } else {
+      syncShellChrome(currentRoute, '')
+      if (currentRoute === 'projects') showcase?.reset()
+      lenis.scrollTo(0, { duration: 0.6 })
+    }
+    return
   }
-  requestAnimationFrame(raf);
-}
+  runRouteTransition(nextRoute, window.location.hash)
+})
+
+window.addEventListener('hashchange', () => scrollToHashTarget(window.location.hash))
+
+// Re-render active route cleanly on EN/ZH toggle while preserving scroll position & sliding nav pill
+onLangChange((lang) => {
+  requestAnimationFrame(() => positionTopNavPill(false))
+  if (currentRoute === 'home') {
+    if (scrambledTextController && typeof scrambledTextController.rebuild === 'function') {
+      scrambledTextController.rebuild()
+    }
+    loadBlogPosts(lang).then(() => {
+      ScrollTrigger.refresh()
+      updateScrollProgressAndNav()
+    })
+  } else if (currentRoute === 'projects') {
+    loadProjects(lang).then(() => {
+      ScrollTrigger.refresh()
+      if (sidebarController) sidebarController.refresh(true)
+      updateScrollProgressAndNav()
+    })
+  } else if (currentRoute === 'about') {
+    loadAboutItems(lang).then(() => {
+      ScrollTrigger.refresh()
+      if (sidebarController) sidebarController.refresh(true)
+      updateScrollProgressAndNav()
+    })
+  }
+})
+
+// Boot initial route immediately without waiting for window.load
+mountRoute(currentRoute, { hash: window.location.hash, isInitial: true })
 
 
 // 2. Custom Cursor Logic
@@ -1102,27 +1595,12 @@ if (cursorDot && cursorOutline) {
     cursorDot.style.left = `${posX}px`;
     cursorDot.style.top = `${posY}px`;
 
-    if (window.gsap) {
-      gsap.to(cursorOutline, {
-        x: posX,
-        y: posY,
-        duration: 0.15,
-        ease: "power2.out"
-      });
-    }
-  });
-}
-
-// Hero CTA ("DISCOVER MY WORK") smooth scroll to timeline
-const discoverBtn = document.querySelector('.spiderverse-button');
-const timelineView = document.getElementById('timeline-view');
-if (discoverBtn && timelineView) {
-  discoverBtn.addEventListener('click', () => {
-    if (window.lenis) {
-      window.lenis.scrollTo(timelineView, { offset: -40 });
-    } else {
-      timelineView.scrollIntoView({ behavior: 'smooth' });
-    }
+    gsap.to(cursorOutline, {
+      x: posX,
+      y: posY,
+      duration: 0.15,
+      ease: "power2.out"
+    });
   });
 }
 
@@ -1157,17 +1635,13 @@ magneticElements.forEach(el => {
   });
 });
 
-
-// 3. Spotlight Hover & GSAP Reveal for static elements
 wireUpInteractions();
 
-
-// 4. GSAP Entrance Animations (Hero image)
-if (window.gsap && document.querySelector('.hero-image')) {
+if (document.querySelector('.hero-image')) {
   gsap.from('.hero-image', {
     opacity: 0,
-    y: 100,
-    duration: 1.8,
+    y: 70,
+    duration: 1.1,
     ease: 'power2.out'
   });
 }
@@ -1189,6 +1663,8 @@ function initSidebarScrollSpy() {
     .filter(Boolean);
 
   if (sectionPairs.length === 0) return null;
+
+  navDots.querySelectorAll('.nav-rail-fill, .nav-active-thumb').forEach((el) => el.remove());
 
   // Inject vertical rail progress fill + gliding active orb
   const railFill = document.createElement('li');
@@ -1237,22 +1713,15 @@ function initSidebarScrollSpy() {
     const targetY = getItemThumbY(pair.item);
     const instant = immediate || prefersReducedMotion();
 
-    if (window.gsap) {
-      if (instant) {
-        window.gsap.set(activeThumb, { y: targetY });
-      } else {
-        window.gsap.to(activeThumb, {
-          y: targetY,
-          duration: 0.55,
-          ease: 'power3.out',
-          overwrite: 'auto'
-        });
-      }
+    if (instant) {
+      gsap.set(activeThumb, { y: targetY });
     } else {
-      activeThumb.style.transition = instant
-        ? 'none'
-        : 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
-      activeThumb.style.transform = `translate3d(0, ${targetY}px, 0)`;
+      gsap.to(activeThumb, {
+        y: targetY,
+        duration: 0.55,
+        ease: 'power3.out',
+        overwrite: 'auto'
+      });
     }
   }
 
@@ -1362,7 +1831,7 @@ function initSidebarScrollSpy() {
     clearTimeout(clickLockTimer);
   }
 
-  function scrollToPair(index) {
+  function scrollToPair(index, { immediate = false } = {}) {
     const pair = sectionPairs[index];
     if (!pair) return;
 
@@ -1370,30 +1839,25 @@ function initSidebarScrollSpy() {
     clearTimeout(clickLockTimer);
     clickLockActive = true;
 
-    const instant = prefersReducedMotion();
+    const instant = immediate || prefersReducedMotion();
     const targetOffset = getTargetScrollOffset(pair);
 
-    if (window.lenis) {
-      window.lenis.scrollTo(pair.section, {
-        offset: targetOffset,
-        duration: instant ? 0 : 1.05,
-        immediate: instant,
-        onComplete: () => {
-          clickLockActive = false;
-          syncSidebarOnScroll();
-        }
-      });
-    } else {
-      pair.section.scrollIntoView({ behavior: instant ? 'auto' : 'smooth' });
-    }
+    lenis.scrollTo(pair.section, {
+      offset: targetOffset,
+      duration: instant ? 0 : 0.9,
+      immediate: instant,
+      onComplete: () => {
+        clickLockActive = false;
+        syncSidebarOnScroll({ immediateThumb: instant });
+      }
+    });
 
     clickLockTimer = setTimeout(() => {
       clickLockActive = false;
       syncSidebarOnScroll();
-    }, 1250);
+    }, 1100);
   }
 
-  // Wire click, keyboard accessibility & custom cursor hover (without pulling circles off the rail)
   sectionPairs.forEach((pair, index) => {
     pair.item.setAttribute('role', 'button');
     pair.item.setAttribute('tabindex', '0');
@@ -1413,15 +1877,18 @@ function initSidebarScrollSpy() {
     });
   });
 
+  const onResize = () => syncSidebarOnScroll({ immediateThumb: true });
+
   lenis.on('scroll', scheduleSidebarSync);
   window.addEventListener('scroll', scheduleSidebarSync, { passive: true });
   window.addEventListener('wheel', releaseClickLock, { passive: true });
   window.addEventListener('touchstart', releaseClickLock, { passive: true });
-  window.addEventListener('resize', () => syncSidebarOnScroll({ immediateThumb: true }));
+  window.addEventListener('resize', onResize);
 
   const scrollContent = document.querySelector('.scroll-content');
+  let ro = null;
   if (scrollContent && typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => syncSidebarOnScroll({ immediateThumb: true }));
+    ro = new ResizeObserver(() => syncSidebarOnScroll({ immediateThumb: true }));
     ro.observe(scrollContent);
   }
 
@@ -1430,22 +1897,33 @@ function initSidebarScrollSpy() {
 
   return {
     refresh: (immediate = false) => syncSidebarOnScroll({ immediateThumb: immediate }),
-    scrollToSectionId: (id) => {
+    scrollToSectionId: (id, opts = {}) => {
       const idx = sectionPairs.findIndex((p) => p.targetId === id);
       if (idx === -1) return false;
-      scrollToPair(idx);
+      scrollToPair(idx, opts);
       return true;
+    },
+    destroy() {
+      lenis.off('scroll', scheduleSidebarSync);
+      window.removeEventListener('scroll', scheduleSidebarSync);
+      window.removeEventListener('wheel', releaseClickLock);
+      window.removeEventListener('touchstart', releaseClickLock);
+      window.removeEventListener('resize', onResize);
+      if (ro) ro.disconnect();
+      if (syncRafId !== null) cancelAnimationFrame(syncRafId);
+      clearTimeout(clickLockTimer);
     }
   };
 }
 
-sidebarController = initSidebarScrollSpy();
-
 // 6. Interactive Wave Path (Day/Night Divider)
-const wavePath = document.querySelector('.wave-path');
-const waveHoverArea = document.querySelector('.wave-hover-area');
+function initWaveDivider() {
+  const wavePath = document.querySelector('.wave-path');
+  const waveHoverArea = document.querySelector('.wave-hover-area');
+  if (!wavePath || !waveHoverArea) {
+    return { destroy: () => {} };
+  }
 
-if (wavePath && waveHoverArea) {
   let progress = 0;
   let x = 0.5;
   let time = Math.PI / 2;
@@ -1454,28 +1932,8 @@ if (wavePath && waveHoverArea) {
   const lerp = (a, b, n) => (1 - n) * a + n * b;
 
   const setPath = (prog) => {
-    const width = window.innerWidth * 0.7; // Matches 70vw CSS width
-    // Draw bezier curve from (0, 150) to (width, 150), control point dynamically pulled by mouse
+    const width = window.innerWidth * 0.7;
     wavePath.setAttributeNS(null, 'd', `M0 150 Q${width * x} ${150 + prog}, ${width} 150`);
-  };
-
-  // Initial draw
-  setPath(0);
-  window.addEventListener('resize', () => setPath(0));
-
-  const animateOut = () => {
-    const newProgress = progress * Math.sin(time);
-    progress = lerp(progress, 0, 0.025); // Spring elasticity
-    time += 0.2; // Speed of oscillation
-    
-    setPath(newProgress);
-    
-    // Keep animating until progress is small enough
-    if (Math.abs(progress) > 0.5) {
-      reqId = requestAnimationFrame(animateOut);
-    } else {
-      resetAnimation();
-    }
   };
 
   const resetAnimation = () => {
@@ -1484,78 +1942,63 @@ if (wavePath && waveHoverArea) {
     setPath(0);
   };
 
+  const animateOut = () => {
+    const newProgress = progress * Math.sin(time);
+    progress = lerp(progress, 0, 0.025);
+    time += 0.2;
+    setPath(newProgress);
+
+    if (Math.abs(progress) > 0.5) {
+      reqId = requestAnimationFrame(animateOut);
+    } else {
+      reqId = null;
+      resetAnimation();
+    }
+  };
+
+  const onResize = () => setPath(0);
+
+  setPath(0);
+  window.addEventListener('resize', onResize);
+
   waveHoverArea.addEventListener('mouseenter', () => {
     if (reqId) {
       cancelAnimationFrame(reqId);
+      reqId = null;
       resetAnimation();
     }
   });
 
   waveHoverArea.addEventListener('mousemove', (e) => {
-    const movementY = e.movementY;
-    const clientX = e.clientX;
     const pathBound = waveHoverArea.getBoundingClientRect();
-    
-    // Normalize mouse X relative to the SVG container (0 to 1)
-    x = (clientX - pathBound.left) / pathBound.width;
-    
-    // Add vertical mouse velocity to the string tension
-    progress += movementY;
+    x = (e.clientX - pathBound.left) / pathBound.width;
+    progress += e.movementY;
     setPath(progress);
   });
 
   waveHoverArea.addEventListener('mouseleave', () => {
     animateOut();
   });
+
+  return {
+    destroy() {
+      window.removeEventListener('resize', onResize);
+      if (reqId) {
+        cancelAnimationFrame(reqId);
+        reqId = null;
+      }
+    }
+  };
 }
 
-// ── Splash Screen & Navbar Logo Animation ──
-window.addEventListener('load', () => {
+// ── Splash Screen (Non-Blocking & Once Per Session) + Navbar Logo Reveal ──
+function initSplashAndLogo() {
   const splash = document.getElementById('splash-screen');
-  const splashWrap = document.getElementById('splash-logo-wrap');
-  
-  const easeHard = 'cubic-bezier(0.22,1,0.36,1)';
-  const easeOut = 'cubic-bezier(0.16,1,0.3,1)';
-  const easeNarr = 'cubic-bezier(0.34,0,0.14,1)';
-  const easeBack = 'cubic-bezier(0.34,1.56,0.64,1)';
+  const fade = splash?.getAnimations().find(a => a.animationName === 'splash-out')
+  const entranceDelay = fade ? Math.max(0, 300 - fade.currentTime) : 60
+  if (fade) fade.finished.then(() => splash.remove(), () => splash.remove())
+  else splash?.remove()
 
-  // --- Splash Screen: Elastic Bounce + Press & Pop ---
-  if (splash && splashWrap) {
-    const isMobile = window.innerWidth < 480;
-    const isTablet = window.innerWidth < 768;
-    const bounceOffset = isMobile ? -35 : (isTablet ? -50 : -80);
-    const returnOffset = isMobile ? 5 : (isTablet ? 8 : 12);
-
-    // 1. Elastic Bounce (starts immediately)
-    splashWrap.animate([
-      { transform: `translateX(${bounceOffset}px) scaleX(1.3) scaleY(0.7)`, easing: easeOut },
-      { transform: `translateX(${returnOffset}px) scaleX(0.85) scaleY(1.15)`, offset: .5, easing: easeHard },
-      { transform: `translateX(${bounceOffset * 0.08}px) scaleX(1.08) scaleY(0.94)`, offset: .68 },
-      { transform: `translateX(${bounceOffset * -0.04}px) scaleX(0.97) scaleY(1.03)`, offset: .82 },
-      { transform: 'translateX(0) scaleX(1) scaleY(1)' }
-    ], { duration: 900, fill: 'forwards' });
-
-    // 2. Press & Pop (starts after Bounce finishes)
-    setTimeout(() => {
-      splashWrap.animate([
-        { transform: 'scaleX(1) scaleY(1)', easing: easeNarr },
-        { transform: 'scaleX(1.35) scaleY(0.65)', offset: .2, easing: easeBack },
-        { transform: 'scaleX(0.88) scaleY(1.18)', offset: .45 },
-        { transform: 'scaleX(1.06) scaleY(0.95)', offset: .65 },
-        { transform: 'scaleX(0.98) scaleY(1.02)', offset: .8 },
-        { transform: 'scaleX(1) scaleY(1)' }
-      ], { duration: 700, fill: 'forwards' });
-    }, 1000);
-
-    // Fade out splash screen completely
-    setTimeout(() => {
-      splash.style.transition = 'opacity 0.8s ease';
-      splash.style.opacity = '0';
-      setTimeout(() => { splash.style.display = 'none'; }, 800);
-    }, 1900);
-  }
-
-  // --- Navbar Logo: Segmented Reveal + 3D Coin Flip (Pure WAAPI) ---
   const navWrap = document.getElementById('nav-logo-wrap');
   const navLink = document.querySelector('.navbar-logo-link');
   const seg_l = document.getElementById('nav_seg_l');
@@ -1563,16 +2006,11 @@ window.addEventListener('load', () => {
   const seg_c = document.getElementById('nav_seg_c');
 
   if (navWrap && seg_l && seg_r && seg_c) {
-    // 1. Initially hide the navbar logo container
     navWrap.style.opacity = '0';
-
-    // 2. If splash screen exists, wait for it (1800ms). Otherwise, reveal immediately (100ms).
-    const entranceDelay = splash ? 1800 : 100;
 
     setTimeout(() => {
       navWrap.style.opacity = '1';
 
-      // 3D Coin Flip on wrapper
       const playCoinFlip = () => {
         navWrap.getAnimations().forEach(a => a.cancel());
         navWrap.animate([
@@ -1583,60 +2021,41 @@ window.addEventListener('load', () => {
           { opacity: 1, transform: 'perspective(600px) rotateY(0deg) scale(1)' }
         ], {
           duration: 1000,
-          easing: easeOut,
+          easing: 'cubic-bezier(0.16,1,0.3,1)',
           fill: 'forwards'
         });
       };
-      
-      // Play on initial load AFTER the segmented reveal finishes (delay ~1000ms)
-      setTimeout(playCoinFlip, 1000);
-      navWrap.addEventListener('mouseenter', playCoinFlip); // Play on hover
-      
-      // Mobile Touch Handling for both Coin Flip and 4s Stroke Drawing
+
+      setTimeout(playCoinFlip, 700);
+      navWrap.addEventListener('mouseenter', playCoinFlip);
+
       if (navLink) {
-        navLink.addEventListener('touchstart', (e) => {
+        navLink.addEventListener('touchstart', () => {
           playCoinFlip();
           navLink.classList.add('touch-active');
         }, { passive: true });
-        
+
         navLink.addEventListener('touchend', () => {
           setTimeout(() => navLink.classList.remove('touch-active'), 4000);
         }, { passive: true });
       }
 
-
-      // Segment 1 (Left): slide in from left
       seg_l.animate([
         { opacity: 0, transform: 'translateX(-40px)' },
         { opacity: 1, transform: 'translateX(0)' }
-      ], {
-        duration: 700,
-        delay: 80,
-        easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-        fill: 'forwards'
-      });
+      ], { duration: 700, delay: 80, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' });
 
-      // Segment 2 (Right): slide in from right
       seg_r.animate([
         { opacity: 0, transform: 'translateX(40px)' },
         { opacity: 1, transform: 'translateX(0)' }
-      ], {
-        duration: 700,
-        delay: 220,
-        easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-        fill: 'forwards'
-      });
+      ], { duration: 700, delay: 220, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' });
 
-      // Segment 3 (Center): drop down from top
       seg_c.animate([
         { opacity: 0, transform: 'translateY(-40px)' },
         { opacity: 1, transform: 'translateY(0)' }
-      ], {
-        duration: 600,
-        delay: 380,
-        easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-        fill: 'forwards'
-      });
+      ], { duration: 600, delay: 380, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' });
     }, entranceDelay);
   }
-});
+}
+
+initSplashAndLogo();

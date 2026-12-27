@@ -1,0 +1,94 @@
+/* Each project keeps its controls in place while the content travels. */
+.sc-feature, .sc-switch, .sc-doc { position:relative }
+.sc-feature > .sc-departing {
+  position:absolute;
+  left:0;
+  width:100%;
+  pointer-events:none;
+  user-select:none;
+}
+.sc-switch .sc-track {
+  position:absolute;
+  top:0;
+  height:2px;
+  transform-origin:left center;
+  background:var(--pop);
+  pointer-events:none;
+}
+.sc-switch:has(.sc-track) [aria-pressed="true"] {
+  border-top-color:#414147;
+  box-shadow:none;
+}
+.sc-feature, .sc-archive { overflow-anchor:none }
+.sc .sc-morphing {
+  position:relative;
+  z-index:2;
+  overflow:hidden;
+  overflow:clip;
+  transform-origin:top left;
+}
+.sc .sc-morphing > .sc-doc { overflow:hidden }
+.sc .sc-doc-close {
+  position:absolute;
+  right:0;
+  top:22px;
+  width:38px;
+  height:38px;
+  justify-content:center;
+  border:1px solid #48484f;
+  border-radius:50%;
+}
+.sc .sc-doc-close:hover { color:var(--glow); border-color:currentColor }
+.sc-doc-close .sc-icon { transform:rotate(45deg) }
+.sc-doc-close + h3 { padding-right:52px }
+.sc-row summary .sc-icon,.sc-actions .sc-icon { transition:transform .28s ease }
+
+/* Keep the logo and nav in the page snapshot for a single radial cut. */
+:root.xh-revealing :is(.top-nav,.navbar-logo-link) { view-transition-name:none }
+:root.xh-revealing::view-transition { pointer-events:none }
+:root.xh-revealing::view-transition-group(root),
+:root.xh-revealing::view-transition-old(root) {
+  animation:none;
+  mix-blend-mode:normal;
+}
+:root.xh-revealing::view-transition-new(root) {
+  animation:xh-reveal 460ms cubic-bezier(.28,.04,.22,1) both;
+  mix-blend-mode:normal;
+}
+@keyframes xh-reveal {
+  from { clip-path:circle(0px at var(--xh-origin)) }
+  to { clip-path:circle(var(--xh-radius) at var(--xh-origin)) }
+}
+
+/* A slim moving edge keeps the reveal visible even over black or white space. */
+@property --xh-wave-radius {
+  syntax:"<length>";
+  inherits:false;
+  initial-value:0px;
+}
+.xh-wave {
+  position:fixed;
+  inset:0;
+  z-index:100010;
+  pointer-events:none;
+  view-transition-name:xh-wave;
+}
+:root.xh-revealing::view-transition-group(xh-wave) { animation:none; z-index:3 }
+:root.xh-revealing::view-transition-new(xh-wave),
+.xh-wave.xh-wave-local {
+  background:radial-gradient(circle at var(--xh-origin),
+    transparent calc(var(--xh-wave-radius) - 38px),
+    color-mix(in srgb,var(--xh-primary) 7%,transparent) calc(var(--xh-wave-radius) - 3px),
+    color-mix(in srgb,var(--xh-primary) 48%,transparent) calc(var(--xh-wave-radius) - 1px),
+    transparent calc(var(--xh-wave-radius) + 1px));
+  animation:xh-sweep 460ms cubic-bezier(.28,.04,.22,1) both;
+}
+@keyframes xh-sweep {
+  from { --xh-wave-radius:0px; opacity:.88 }
+  75% { opacity:.64 }
+  to { --xh-wave-radius:var(--xh-radius); opacity:0 }
+}
+@media(prefers-reduced-motion:reduce) {
+  :root.xh-revealing::view-transition-new(root),
+  :root.xh-revealing::view-transition-new(xh-wave), .xh-wave.xh-wave-local { animation:none }
+}

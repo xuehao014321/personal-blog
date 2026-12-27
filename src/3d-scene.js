@@ -1,9 +1,24 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-export function init3DScene() {
+gsap.registerPlugin(ScrollTrigger)
+
+export function init3DScene(buffer) {
   const canvas = document.querySelector('#webgl-canvas')
-  if (!canvas) return
+  if (!canvas) {
+    return { pause: () => {}, resume: () => {}, rebindScroll: () => {} }
+  }
+
+  let rafId = null
+  let isPaused = false
+  let needsResize = false
+  let activeFadeTween = null
+  let activeTimeline = null
+  let loadedTargetScale = null
+  let visible = false
 
   // Scene & Camera
   const scene = new THREE.Scene()
@@ -42,87 +57,51 @@ export function init3DScene() {
   keyLight.position.set(5, 5, 5)
   scene.add(keyLight)
 
-  const pinkLight = new THREE.DirectionalLight(0xff4081, 2.2)
-  pinkLight.position.set(-5, -2, 4)
-  scene.add(pinkLight)
+  const accentLight = new THREE.DirectionalLight(0xffffff, 2.2)
+  function syncAccent() {
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--xh-primary').trim()
+    accentLight.color.set(color)
+  }
+  syncAccent()
+  accentLight.position.set(-5, -2, 4)
+  scene.add(accentLight)
 
-  const cyanLight = new THREE.DirectionalLight(0x00ffcc, 1.8)
-  cyanLight.position.set(5, -5, -2)
-  scene.add(cyanLight)
+  const fillLight = new THREE.DirectionalLight(0xffffff, 1.8)
+  fillLight.position.set(5, -5, -2)
+  scene.add(fillLight)
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.5))
 
-  // Model Loading (Merged from 18MB chunks for 100% original uncompressed quality & Cloudflare compatibility)
-  let modelGroup = new THREE.Group()
+  // The timeline model keeps the original textures and uses meshopt geometry.
+  const modelGroup = new THREE.Group()
   scene.add(modelGroup)
 
-  let model = null
-  const loader = new GLTFLoader()
-
-  const modelParts = [
-    '/models/model.part1',
-    '/models/model.part2',
-    '/models/model.part3',
-    '/models/model.part4'
-  ]
-
-  Promise.all(modelParts.map(part => fetch(part).then(res => {
-    if (!res.ok) throw new Error(`Failed to load ${part}: HTTP ${res.status} ${res.statusText}`)
-    return res.arrayBuffer()
-  })))
-  .then(buffers => {
-    const totalLen = buffers.reduce((acc, b) => acc + b.byteLength, 0)
-    const mergedArray = new Uint8Array(totalLen)
-    let offset = 0
-    for (const b of buffers) {
-      mergedArray.set(new Uint8Array(b), offset)
-      offset += b.byteLength
-    }
-    return mergedArray.buffer
-  })
-  .then(buffer => {
-    loader.parse(buffer, '', (gltf) => {
-      model = gltf.scene
-      model.updateMatrixWorld(true)
-
-      const box = new THREE.Box3().setFromObject(model)
-      const center = new THREE.Vector3()
-      box.getCenter(center)
-      const size = new THREE.Vector3()
-      box.getSize(size)
-
-      if (isFinite(center.x) && isFinite(center.y) && isFinite(center.z)) {
-        model.position.sub(center)
-      }
-
-      const maxDim = Math.max(size.x, size.y, size.z)
-      const targetScale = (isFinite(maxDim) && maxDim > 0) ? (2.6 / maxDim) : 1
-      modelGroup.add(model)
-
-      setupScrollAnimation(modelGroup, targetScale)
-    }, (err) => {
-      console.warn('Could not parse model.glb buffer, fallback to knot geometry:', err?.message || err, err)
-      const geometry = new THREE.TorusKnotGeometry(1.2, 0.38, 200, 32)
-      const material = new THREE.MeshStandardMaterial({
-        color: 0x222222, roughness: 0.15, metalness: 0.9
-      })
-      model = new THREE.Mesh(geometry, material)
-      modelGroup.add(model)
-      setupScrollAnimation(modelGroup, 1.2)
-    })
-  })
-  .catch((err) => {
-    console.warn('Could not load model chunks, fallback to knot geometry:', err?.message || err, err)
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+  loader.parseAsync(buffer, '').then(({ scene: model }) => {
+    model.updateMatrixWorld(true)
+    const box = new THREE.Box3().setFromObject(model)
+    const center = box.getCenter(new THREE.Vector3())
+    const size = box.getSize(new THREE.Vector3())
+    if ([center.x, center.y, center.z].every(Number.isFinite)) model.position.sub(center)
+    const maxDim = Math.max(size.x, size.y, size.z)
+    modelGroup.add(model)
+    loadedTargetScale = Number.isFinite(maxDim) && maxDim > 0 ? 2.6 / maxDim : 1
+    if (!isPaused) setupScrollAnimation(modelGroup, loadedTargetScale)
+  }).catch(error => {
+    console.warn('Could not decode the timeline model, using the fallback.', error)
     const geometry = new THREE.TorusKnotGeometry(1.2, 0.38, 200, 32)
     const material = new THREE.MeshStandardMaterial({
       color: 0x222222, roughness: 0.15, metalness: 0.9
     })
-    model = new THREE.Mesh(geometry, material)
-    modelGroup.add(model)
-    setupScrollAnimation(modelGroup, 1.2)
+    modelGroup.add(new THREE.Mesh(geometry, material))
+    loadedTargetScale = 1.2
+    if (!isPaused) setupScrollAnimation(modelGroup, loadedTargetScale)
   })
 
   function applyGroupOpacity(group, opacity) {
+    visible = opacity > 0
+    if (visible) startLoop()
+    else if (!isContextLost) renderer.clear()
     group.traverse((child) => {
       if (child.isMesh && child.material) {
         const mats = Array.isArray(child.material) ? child.material : [child.material]
@@ -141,10 +120,23 @@ export function init3DScene() {
     })
   }
 
-  function setupScrollAnimation(group, targetScale) {
-    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return
+  function killScrollAnimation() {
+    if (activeFadeTween) {
+      if (activeFadeTween.scrollTrigger) activeFadeTween.scrollTrigger.kill()
+      activeFadeTween.kill()
+      activeFadeTween = null
+    }
+    if (activeTimeline) {
+      if (activeTimeline.scrollTrigger) activeTimeline.scrollTrigger.kill()
+      activeTimeline.kill()
+      activeTimeline = null
+    }
+  }
 
-    gsap.registerPlugin(ScrollTrigger)
+  function setupScrollAnimation(group, targetScale) {
+    killScrollAnimation()
+    const timelineEl = document.querySelector('#timeline-view')
+    if (!timelineEl) return
 
     // 1. Initial State: Model is full size, positioned directly at Stage 1, fully transparent
     gsap.set(group.scale, { x: targetScale, y: targetScale, z: targetScale })
@@ -168,6 +160,7 @@ export function init3DScene() {
         applyGroupOpacity(group, fader.opacity)
       }
     })
+    activeFadeTween = fadeTween
 
     // 3. Cinematic 5-Stage Camera Sequence
     const tl = gsap.timeline({
@@ -178,6 +171,7 @@ export function init3DScene() {
         scrub: 1.5 // Added higher smoothing to prevent backwards scroll stutter (一卡一卡)
       }
     })
+    activeTimeline = tl
 
     // Stage 1: 2023 - Full Body Shot (Left)
     tl.to(group.position, { x: -0.6, y: -0.1, z: 0.8, duration: 1, ease: "power1.inOut" }, 0)
@@ -201,7 +195,6 @@ export function init3DScene() {
 
     // Refresh ScrollTrigger after async model load and reveal immediately if already scrolled past start
     ScrollTrigger.refresh()
-    const timelineEl = document.querySelector('#timeline-view')
     const fadeST = fadeTween.scrollTrigger
     const pastFadeStart = (fadeST && (fadeST.isActive || fadeST.progress > 0)) ||
       (timelineEl && timelineEl.getBoundingClientRect().top <= window.innerHeight * 0.65)
@@ -215,14 +208,17 @@ export function init3DScene() {
   // Mouse Parallax Interaction
   const cursor = { x: 0, y: 0 }
   window.addEventListener('pointermove', (e) => {
+    if (isPaused) return
     cursor.x = (e.clientX / window.innerWidth) - 0.5
     cursor.y = (e.clientY / window.innerHeight) - 0.5
   })
 
-  const clock = new THREE.Clock()
-
-  const renderLoop = () => {
-    const elapsedTime = clock.getElapsedTime()
+  const renderLoop = (time) => {
+    if (isPaused || !visible) {
+      rafId = null
+      return
+    }
+    const elapsedTime = time / 1000
 
     // Smooth camera mouse follow
     cameraGroup.position.x += (cursor.x * 0.8 - cameraGroup.position.x) * 0.05
@@ -234,15 +230,55 @@ export function init3DScene() {
     if (!isContextLost) {
       renderer.render(scene, camera)
     }
-    requestAnimationFrame(renderLoop)
+    rafId = requestAnimationFrame(renderLoop)
   }
 
-  renderLoop()
+  function startLoop() {
+    if (rafId === null && !isPaused && visible) {
+      rafId = requestAnimationFrame(renderLoop)
+    }
+  }
 
-  window.addEventListener('resize', () => {
+  function applyResize() {
     camera.aspect = window.innerWidth / window.innerHeight
     camera.updateProjectionMatrix()
     renderer.setSize(window.innerWidth, window.innerHeight)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.25 : 2))
+    needsResize = false
+  }
+
+  window.addEventListener('resize', () => {
+    if (isPaused) {
+      needsResize = true
+      return
+    }
+    applyResize()
   })
+
+  return {
+    syncAccent,
+    pause() {
+      isPaused = true
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId)
+        rafId = null
+      }
+      killScrollAnimation()
+      canvas.classList.add('is-hidden')
+    },
+    resume() {
+      isPaused = false
+      canvas.classList.remove('is-hidden')
+      if (needsResize) applyResize()
+      if (loadedTargetScale !== null) {
+        setupScrollAnimation(modelGroup, loadedTargetScale)
+      }
+      startLoop()
+    },
+    rebindScroll() {
+      if (loadedTargetScale !== null && !isPaused) {
+        setupScrollAnimation(modelGroup, loadedTargetScale)
+      }
+    }
+  }
 }

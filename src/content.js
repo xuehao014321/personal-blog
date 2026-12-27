@@ -1,7 +1,5 @@
 import postsData from './data/posts.json'
 import postsZhData from './data/posts.zh.json'
-import projectsData from './data/projects.json'
-import projectsZhData from './data/projects.zh.json'
 import aboutData from './data/about.json'
 import aboutZhData from './data/about.zh.json'
 
@@ -19,15 +17,13 @@ export async function getBlogPosts(lang = 'en') {
   })
 }
 
-/**
- * Return projects sorted by ascending projectNumber.
- */
+// Keep the project documents out of the home page's initial module graph.
 export async function getProjects(lang = 'en') {
-  const source = lang === 'zh' ? projectsZhData : projectsData
+  const { default: source } = lang === 'zh'
+    ? await import('./data/projects.zh.json')
+    : await import('./data/projects.json')
   return [...source].sort((a, b) =>
-    String(a.projectNumber || '').localeCompare(String(b.projectNumber || ''), undefined, {
-      numeric: true,
-    })
+    String(a.projectNumber || '').localeCompare(String(b.projectNumber || ''), undefined, { numeric: true })
   )
 }
 

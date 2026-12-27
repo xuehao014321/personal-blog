@@ -32,16 +32,7 @@ export function initScrambledText(selector, options = {}) {
   ensurePointerListeners();
 
   const charArray = Array.from(scrambleChars);
-  const rgbPalette = [
-    '#00f3ff', // Electric Cyan
-    '#ff007f', // Neon Pink
-    '#ffee00', // Cyber Yellow
-    '#00ffaa', // Neon Mint
-    '#9d00ff', // Deep Purple
-    '#ff5500', // Bright Orange
-    '#0077ff', // Vivid Blue
-    '#ff0055'  // Crimson Red
-  ];
+  const hoverPalette = ['var(--xh-primary)', '#fff', '#999'];
 
   const rafIds = new Map();
   let generation = 0;
@@ -81,10 +72,22 @@ export function initScrambledText(selector, options = {}) {
       });
 
       const interval = 40 + (1 - speed) * 120;
+      let hasActiveHover = false;
 
       const update = (now) => {
         if (currentGen !== generation || !container.isConnected) {
           rafIds.delete(container);
+          return;
+        }
+
+        if (mouseX === -1000 && !hasActiveHover) {
+          rafIds.set(container, requestAnimationFrame(update));
+          return;
+        }
+
+        const box = container.getBoundingClientRect();
+        if ((box.bottom < 0 || box.top > window.innerHeight) && !hasActiveHover) {
+          rafIds.set(container, requestAnimationFrame(update));
           return;
         }
 
@@ -98,10 +101,12 @@ export function initScrambledText(selector, options = {}) {
         });
 
         // Pass 2: apply mutations
+        let nextHovered = false;
         chars.forEach((c, i) => {
           const dist = distances[i];
 
           if (dist < radius) {
+            nextHovered = true;
             if (!c.isHovered) {
               c.isHovered = true;
               c.lastUpdate = now;
@@ -110,7 +115,7 @@ export function initScrambledText(selector, options = {}) {
 
             if (now - (c.lastUpdate || 0) > interval) {
               c.textContent = charArray[Math.floor(Math.random() * charArray.length)];
-              c.style.setProperty('color', rgbPalette[Math.floor(Math.random() * rgbPalette.length)], 'important');
+              c.style.setProperty('color', hoverPalette[Math.floor(Math.random() * hoverPalette.length)], 'important');
               c.lastUpdate = now;
             }
           } else if (c.isHovered) {
@@ -121,6 +126,7 @@ export function initScrambledText(selector, options = {}) {
             if (c.dataset.content === ' ') c.innerHTML = '&nbsp;';
           }
         });
+        hasActiveHover = nextHovered;
 
         rafIds.set(container, requestAnimationFrame(update));
       };
