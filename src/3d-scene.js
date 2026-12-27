@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import detailedModel from './assets/timeline.glb?url'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -72,20 +73,71 @@ export function init3DScene(buffer) {
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.5))
 
-  // The timeline model keeps the original textures and uses meshopt geometry.
+  // Keep the same camera, scroll timeline and opacity while swapping levels of detail.
   const modelGroup = new THREE.Group()
   scene.add(modelGroup)
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-  loader.parseAsync(buffer, '').then(({ scene: model }) => {
+  let previewModel = null
+  let upgrading = false
+  let groupOpacity = 0
+
+  function fit(model) {
     model.updateMatrixWorld(true)
     const box = new THREE.Box3().setFromObject(model)
     const center = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3())
     if ([center.x, center.y, center.z].every(Number.isFinite)) model.position.sub(center)
     const maxDim = Math.max(size.x, size.y, size.z)
+    return Number.isFinite(maxDim) && maxDim > 0 ? 2.6 / maxDim : 1
+  }
+
+  async function loadDetail() {
+    const response = await fetch(detailedModel, { priority: 'low' })
+    if (!response.ok) throw new Error(`Timeline detail: HTTP ${response.status}`)
+    return loader.parseAsync(await response.arrayBuffer(), '')
+  }
+
+  async function upgrade() {
+    if (!previewModel || upgrading || navigator.connection?.saveData) return
+    upgrading = true
+    try {
+      const { scene: detail } = await loadDetail()
+      detail.scale.multiplyScalar(fit(detail) / loadedTargetScale)
+      const old = previewModel
+      previewModel = null
+      modelGroup.remove(old)
+      modelGroup.add(detail)
+      applyGroupOpacity(modelGroup, groupOpacity)
+      old.traverse(node => {
+        if (!node.isMesh) return
+        node.geometry.dispose()
+        for (const material of [node.material].flat()) {
+          for (const map of Object.values(material)) {
+            if (map?.isTexture) map.dispose()
+          }
+          material.dispose()
+        }
+      })
+    } catch (error) {
+      console.warn('Keeping the lightweight timeline model.', error)
+    }
+  }
+
+  async function firstModel() {
+    if (buffer) {
+      try {
+        const { scene } = await loader.parseAsync(buffer, '')
+        previewModel = scene
+        return scene
+      } catch { /* Use the detailed asset if the small model cannot be decoded. */ }
+    }
+    return (await loadDetail()).scene
+  }
+
+  firstModel().then(model => {
+    loadedTargetScale = fit(model)
     modelGroup.add(model)
-    loadedTargetScale = Number.isFinite(maxDim) && maxDim > 0 ? 2.6 / maxDim : 1
     if (!isPaused) setupScrollAnimation(modelGroup, loadedTargetScale)
   }).catch(error => {
     console.warn('Could not decode the timeline model, using the fallback.', error)
@@ -99,9 +151,12 @@ export function init3DScene(buffer) {
   })
 
   function applyGroupOpacity(group, opacity) {
+    groupOpacity = opacity
     visible = opacity > 0
-    if (visible) startLoop()
-    else if (!isContextLost) renderer.clear()
+    if (visible) {
+      startLoop()
+      if (previewModel && !upgrading && opacity === 1) upgrade()
+    } else if (!isContextLost) renderer.clear()
     group.traverse((child) => {
       if (child.isMesh && child.material) {
         const mats = Array.isArray(child.material) ? child.material : [child.material]

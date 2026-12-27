@@ -5,7 +5,7 @@ import './scrambled-text.css'
 import './showcase.css'
 import { initAccent } from './accent.js'
 import { cancelReveal } from './motion.js'
-import timelineModel from './assets/timeline.glb?url'
+import timelineModel from './assets/timeline-lite.glb?url'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getBlogPosts, getProjects, getAboutItems } from './content.js'
@@ -1091,11 +1091,9 @@ function ensureHome3DScene() {
   }
   if (!home3DPromise) {
     // Start the decoder and the model together, only when heading to the timeline.
-    const bytes = fetch(timelineModel).then(response => {
-      if (!response.ok) throw new Error(`Model request failed (${response.status})`)
-      return response.arrayBuffer()
-    })
-    home3DPromise = Promise.all([import('./3d-scene.js'), bytes]).then(([mod, buffer]) => {
+    const preview = fetch(timelineModel).then(response => response.ok ? response.arrayBuffer() : null)
+      .catch(() => null)
+    home3DPromise = Promise.all([import('./3d-scene.js'), preview]).then(([mod, buffer]) => {
       const ctrl = mod.init3DScene(buffer)
       home3DCtrl = ctrl
       if (currentRoute !== 'home') {
